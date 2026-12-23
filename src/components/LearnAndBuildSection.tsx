@@ -1,5 +1,8 @@
 import { useState, useEffect, useRef, type MouseEvent } from 'react';
-import { motion, useAnimationControls, useInView, useReducedMotion } from 'motion/react';
+import { motion, useInView, useReducedMotion } from 'motion/react';
+
+const COMMUNITY_LINK =
+  'https://chat.whatsapp.com/KcBmAKG9rBI3jwkBWC11kE?s=cl&p=a&iam=2';
 
 interface DeckCard {
   id: string;
@@ -45,7 +48,7 @@ const DECK_CARDS: DeckCard[] = [
   {
     id: 'mentorship',
     num: '05',
-    title: 'Mentorship & ₹0 Pass',
+    title: 'Mentorship & Open Access',
     caption:
       'Open to every MUJ student across all years and branches, with all workshops and sessions free.',
     image: '/images/aws-launch-event.jpeg',
@@ -76,100 +79,311 @@ const DECK_CARDS: DeckCard[] = [
   },
 ];
 
-// A paper pass with a tear-off stub. Pull the stub (or just click it) to go to events.
-function StudentPass() {
+const drawTransition = (delay: number, duration = 0.65) => ({
+  pathLength: { duration, delay, ease: [0.22, 1, 0.36, 1] as const },
+  opacity: { duration: 0.15, delay },
+});
+
+const PILE_SKETCHES = [
+  {
+    id: 'cloud',
+    label: 'Cloud deploy sketch',
+    bg: 'bg-[#f5f3ef]',
+    idle: { x: 0, y: 2, rotate: -10 },
+    hover: { x: -30, y: -10, rotate: -17 },
+    renderSvg: (reduceMotion: boolean | null, hovered: boolean) => {
+      const target = hovered ? { pathLength: 1, opacity: 1 } : { pathLength: 1, opacity: 1 };
+      const initial = reduceMotion ? false : { pathLength: 0, opacity: 0 };
+      return (
+        <svg viewBox="0 0 48 48" fill="none" className="w-8 h-8 sm:w-9 sm:h-9">
+          <motion.path
+            d="M14 31h21a6.5 6.5 0 0 0 1.2-12.9A9 9 0 0 0 19 15.2a7.5 7.5 0 0 0-5 15.8Z"
+            stroke="#111111"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={initial}
+            whileInView={target}
+            viewport={{ once: true }}
+            transition={drawTransition(0.1, 0.85)}
+          />
+          <motion.path
+            d="M24 31v7m-7-4l7-3 7 3"
+            stroke="#9b5cff"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={initial}
+            whileInView={target}
+            viewport={{ once: true }}
+            transition={drawTransition(0.45, 0.5)}
+          />
+          <motion.path
+            d="M21 24l3-3 3 3m-3-3v6"
+            stroke="#9b5cff"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={initial}
+            whileInView={target}
+            viewport={{ once: true }}
+            transition={drawTransition(0.65, 0.45)}
+          />
+        </svg>
+      );
+    },
+  },
+  {
+    id: 'terminal',
+    label: 'Code window sketch',
+    bg: 'bg-[#efe9ff]',
+    idle: { x: 0, y: -2, rotate: -3 },
+    hover: { x: -10, y: -15, rotate: -6 },
+    renderSvg: (reduceMotion: boolean | null, hovered: boolean) => {
+      const target = hovered ? { pathLength: 1, opacity: 1 } : { pathLength: 1, opacity: 1 };
+      const initial = reduceMotion ? false : { pathLength: 0, opacity: 0 };
+      return (
+        <svg viewBox="0 0 48 48" fill="none" className="w-8 h-8 sm:w-9 sm:h-9">
+          <motion.rect
+            x="7"
+            y="10"
+            width="34"
+            height="28"
+            rx="5"
+            stroke="#111111"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={initial}
+            whileInView={target}
+            viewport={{ once: true }}
+            transition={drawTransition(0.18, 0.8)}
+          />
+          <motion.path
+            d="M7 18h34"
+            stroke="#111111"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            initial={initial}
+            whileInView={target}
+            viewport={{ once: true }}
+            transition={drawTransition(0.45, 0.4)}
+          />
+          <circle cx="13" cy="14" r="1.3" fill="#9b5cff" />
+          <circle cx="17.5" cy="14" r="1.3" fill="#111111" />
+          <motion.path
+            d="M15 24l4 3.5-4 3.5"
+            stroke="#9b5cff"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={initial}
+            whileInView={target}
+            viewport={{ once: true }}
+            transition={drawTransition(0.6, 0.45)}
+          />
+          <motion.path
+            d="M23 31h9"
+            stroke="#111111"
+            strokeWidth="2"
+            strokeLinecap="round"
+            initial={initial}
+            whileInView={target}
+            viewport={{ once: true }}
+            transition={drawTransition(0.75, 0.4)}
+          />
+        </svg>
+      );
+    },
+  },
+  {
+    id: 'idea',
+    label: 'Lightbulb idea sketch',
+    bg: 'bg-[#f5f3ef]',
+    idle: { x: 0, y: 3, rotate: 5 },
+    hover: { x: 10, y: -13, rotate: 7 },
+    renderSvg: (reduceMotion: boolean | null, hovered: boolean) => {
+      const target = hovered ? { pathLength: 1, opacity: 1 } : { pathLength: 1, opacity: 1 };
+      const initial = reduceMotion ? false : { pathLength: 0, opacity: 0 };
+      return (
+        <svg viewBox="0 0 48 48" fill="none" className="w-8 h-8 sm:w-9 sm:h-9">
+          <motion.path
+            d="M24 11a10 10 0 0 0-6.2 17.8c1.1.9 1.7 2.2 1.7 3.6V34h9v-1.6c0-1.4.6-2.7 1.7-3.6A10 10 0 0 0 24 11Z"
+            stroke="#111111"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={initial}
+            whileInView={target}
+            viewport={{ once: true }}
+            transition={drawTransition(0.25, 0.85)}
+          />
+          <motion.path
+            d="M20 38h8m-6.5-10.5l2.5-3 2.5 3"
+            stroke="#9b5cff"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={initial}
+            whileInView={target}
+            viewport={{ once: true }}
+            transition={drawTransition(0.6, 0.45)}
+          />
+          <motion.path
+            d="M24 5v2.5M10 17l2.2 1M38 17l-2.2 1M13 8l1.8 1.8M35 8l-1.8 1.8"
+            stroke="#9b5cff"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            initial={initial}
+            whileInView={target}
+            viewport={{ once: true }}
+            transition={drawTransition(0.75, 0.5)}
+          />
+        </svg>
+      );
+    },
+  },
+  {
+    id: 'rocket',
+    label: 'Launch rocket sketch',
+    bg: 'bg-white',
+    idle: { x: 0, y: -1, rotate: 11 },
+    hover: { x: 30, y: -8, rotate: 17 },
+    renderSvg: (reduceMotion: boolean | null, hovered: boolean) => {
+      const target = hovered ? { pathLength: 1, opacity: 1 } : { pathLength: 1, opacity: 1 };
+      const initial = reduceMotion ? false : { pathLength: 0, opacity: 0 };
+      return (
+        <svg viewBox="0 0 48 48" fill="none" className="w-8 h-8 sm:w-9 sm:h-9">
+          <motion.path
+            d="M24 9c5.5 4.2 8.5 10.6 8.5 17.5L24 31l-8.5-4.5C15.5 19.6 18.5 13.2 24 9Z"
+            stroke="#111111"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={initial}
+            whileInView={target}
+            viewport={{ once: true }}
+            transition={drawTransition(0.32, 0.85)}
+          />
+          <motion.path
+            d="M15.5 26.5l-4.5 5 5.5 1m16-6l4.5 5-5.5 1"
+            stroke="#111111"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={initial}
+            whileInView={target}
+            viewport={{ once: true }}
+            transition={drawTransition(0.65, 0.45)}
+          />
+          <circle cx="24" cy="20" r="2.7" stroke="#9b5cff" strokeWidth="2" />
+          <motion.path
+            d="M21 34l3 5 3-5"
+            stroke="#9b5cff"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={initial}
+            whileInView={target}
+            viewport={{ once: true }}
+            transition={drawTransition(0.8, 0.4)}
+          />
+        </svg>
+      );
+    },
+  },
+];
+
+function JoinCommunity() {
   const reduceMotion = useReducedMotion();
-  const stub = useAnimationControls();
-  const dragged = useRef(false);
-  const tearing = useRef(false);
-
-  const goToEvents = () => {
-    const el = document.getElementById('events');
-    if (el) {
-      el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-    } else {
-      window.location.hash = 'events';
-    }
-  };
-
-  const tearOff = async () => {
-    if (tearing.current) return;
-    tearing.current = true;
-
-    // Strictly scroll to events whether the animation finishes or not
-    const scrollTimer = window.setTimeout(() => {
-      goToEvents();
-    }, reduceMotion ? 0 : 280);
-
-    try {
-      if (!reduceMotion) {
-        await stub.start({
-          x: 24,
-          y: 90,
-          rotate: 14,
-          opacity: 0,
-          transition: { duration: 0.35, ease: 'easeIn' },
-        });
-      }
-    } finally {
-      window.clearTimeout(scrollTimer);
-      goToEvents();
-      // Put the stub back for the next visit
-      stub.set({ x: 0, y: -12, rotate: 0 });
-      await stub.start({ y: 0, opacity: 1, transition: { delay: 0.6, duration: 0.3 } });
-      tearing.current = false;
-    }
-  };
-
-  // Half circles punched out along the perforation, filled with the section colour
-  const notch = 'absolute w-5 h-5 rounded-full bg-white border border-black/20';
+  const [isHovered, setIsHovered] = useState(false);
 
   return (
-    <div className="max-w-2xl mx-auto flex flex-col sm:flex-row -rotate-1 text-[#111111]">
-      <div className="relative flex-1 overflow-hidden bg-[#f5f3ef] border border-black/20 rounded-t-xl sm:rounded-tr-none sm:rounded-l-xl p-5 sm:p-6 flex items-center gap-5">
-        <span className="text-5xl sm:text-6xl font-bold tracking-[-0.06em] leading-none text-[#9b5cff]">₹0</span>
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className="max-w-3xl mx-auto pt-6 sm:pt-8 border-t border-black/10 flex flex-col sm:flex-row items-center justify-between gap-7 text-center sm:text-left"
+    >
+      {/* Left: Animated sketch pile + headline */}
+      <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
+        <div
+          aria-hidden="true"
+          className="relative flex items-center justify-center -space-x-5 sm:-space-x-6 py-2 px-4 cursor-pointer"
+        >
+          {PILE_SKETCHES.map((sketch, idx) => (
+            <motion.div
+              key={`${sketch.id}-${isHovered ? 'draw' : 'rest'}`}
+              aria-label={sketch.label}
+              initial={false}
+              animate={
+                reduceMotion
+                  ? { x: 0, y: 0, rotate: 0, scale: 1 }
+                  : isHovered
+                    ? { ...sketch.hover, scale: 1.1 }
+                    : { ...sketch.idle, scale: 1 }
+              }
+              transition={{
+                type: 'spring',
+                stiffness: 320,
+                damping: 20,
+                delay: isHovered ? idx * 0.03 : 0,
+              }}
+              style={{ zIndex: PILE_SKETCHES.length - idx }}
+              className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl border border-black/15 shadow-[0_8px_20px_-8px_rgba(0,0,0,0.2)] flex items-center justify-center shrink-0 ${sketch.bg}`}
+            >
+              {sketch.renderSvg(reduceMotion, isHovered)}
+            </motion.div>
+          ))}
+        </div>
+
         <div>
-          <p className="font-bold tracking-tight text-base sm:text-lg">Student Member Pass</p>
-          <p className="text-xs sm:text-sm text-[#52525b] leading-relaxed">
-            Admits any enrolled MUJ student, every year and branch.
+          <h3 className="text-2xl sm:text-3xl font-semibold tracking-[-0.04em] text-[#111111] leading-tight">
+            Join our <span className="text-[#9b5cff]">community</span>
+          </h3>
+          <p className="mt-1 text-xs sm:text-sm text-[#52525b]">
+            Open to every MUJ student. Workshops, study jams, and builder sessions.
           </p>
         </div>
-        <span className={`${notch} -bottom-2.5 -left-2.5 sm:hidden`} />
-        <span className={`${notch} -bottom-2.5 -right-2.5 sm:bottom-auto sm:-top-2.5`} />
-        <span className={`${notch} hidden sm:block -bottom-2.5 -right-2.5`} />
       </div>
 
+      {/* Right: Clean pill CTA with guaranteed visible text on hover */}
       <motion.a
-        href="#events"
-        draggable={false}
-        animate={stub}
-        drag={!reduceMotion}
-        dragSnapToOrigin={!tearing.current}
-        dragElastic={0.6}
-        whileHover={reduceMotion ? undefined : { rotate: 3, x: 4 }}
-        onPointerDown={() => {
-          dragged.current = false;
-        }}
-        onDragStart={() => {
-          dragged.current = true;
-        }}
-        onDragEnd={(_, info) => {
-          if (Math.hypot(info.offset.x, info.offset.y) > 24 || Math.hypot(info.velocity.x, info.velocity.y) > 250) {
-            tearOff();
-          }
-        }}
-        onClick={(e) => {
-          e.preventDefault();
-          if (!dragged.current || e.detail === 0) {
-            tearOff();
-          }
-        }}
-        className="relative z-10 touch-none cursor-grab active:cursor-grabbing bg-[#111111] text-white hover:!text-white rounded-b-xl sm:rounded-bl-none sm:rounded-r-xl border-t-2 sm:border-t-0 sm:border-l-2 border-dashed border-white/50 px-7 py-4 sm:w-44 flex flex-col items-center justify-center text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
+        href={COMMUNITY_LINK}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Join our WhatsApp community"
+        whileHover={reduceMotion ? undefined : { scale: 1.04, y: -1 }}
+        whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+        className="group relative inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full bg-[#111111] hover:bg-[#9b5cff] px-6 py-3.5 text-sm font-medium !text-white hover:!text-white shadow-[0_12px_24px_-10px_rgba(17,17,17,0.45)] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
       >
-        <span className="font-bold text-sm">See events</span>
-        <span className="mt-1 text-[11px] text-white/60">tear here</span>
+        <span
+          aria-hidden="true"
+          className="relative z-10 block w-4 h-4 bg-white shrink-0"
+          style={{
+            WebkitMask: 'url(/whatsapp.svg) center / contain no-repeat',
+            mask: 'url(/whatsapp.svg) center / contain no-repeat',
+          }}
+        />
+        <span className="relative z-10 whitespace-nowrap text-white">Join WhatsApp</span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="relative z-10 w-3.5 h-3.5 text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        >
+          <path d="M5 15L15 5M15 5H7M15 5V13" />
+        </svg>
       </motion.a>
-    </div>
+    </motion.div>
   );
 }
 
@@ -186,7 +400,7 @@ export default function LearnAndBuildSection() {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // Auto-advance every 6 seconds only while the section is in view; resets on manual navigation
+  // Auto-advance every 3 seconds only while the section is in view; resets on manual navigation
   useEffect(() => {
     if (!isInView) return;
     const timer = window.setInterval(() => {
@@ -339,7 +553,7 @@ export default function LearnAndBuildSection() {
           })}
         </div>
 
-        <StudentPass />
+        <JoinCommunity />
       </div>
     </section>
   );
