@@ -1,16 +1,14 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:232F3E,100:FF9900&height=220&section=header&text=AWS%20Student%20Builder%20Group&fontSize=44&fontColor=ffffff&fontAlignY=36&desc=Manipal%20University%20Jaipur&descSize=20&descAlignY=57&animation=fadeIn" alt="AWS Student Builder Group, Manipal University Jaipur" width="100%" />
+<img src="docs/readme/banner.svg" alt="AWS Student Builder Group, Manipal University Jaipur. Learn, build, deploy." width="100%" />
 
-### ☁️ Learn the cloud by building on it
+[![Live Site](https://img.shields.io/badge/Live_Site-awssbgmuj.vercel.app-AD5CFF?style=for-the-badge&logo=vercel&logoColor=white)](https://awssbgmuj.vercel.app/)
 
-[![Live Site](https://img.shields.io/badge/Live_Site-awssbgmuj.vercel.app-FF9900?style=for-the-badge&logo=vercel&logoColor=white)](https://awssbgmuj.vercel.app/)
-
-![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0F172A?style=flat-square&logo=tailwindcss&logoColor=38BDF8)
-![Framer Motion](https://img.shields.io/badge/Framer_Motion-0055FF?style=flat-square&logo=framer&logoColor=white)
+![React](https://img.shields.io/badge/React-AD5CFF?style=for-the-badge&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-AD5CFF?style=for-the-badge&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-AD5CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-AD5CFF?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Framer Motion](https://img.shields.io/badge/Framer_Motion-AD5CFF?style=for-the-badge&logo=framer&logoColor=white)
 
 [Mission](#-mission) •
 [Features](#-features) •
@@ -58,12 +56,7 @@ A responsive grid of Faculty Coordinators with hover-to-reveal contact details.
 
 ### The builder journey
 
-```mermaid
-flowchart LR
-    A["🔍 Discover & Learn<br/>Compute · Storage · Security"] --> B["🧪 Interactive Labs<br/>Terminals · CLI"]
-    B --> C["📐 Architect & Build<br/>Client → API → Database"]
-    C --> D["🚀 Deploy & Scale<br/>CI/CD · Global deployment"]
-```
+<img src="docs/readme/journey.svg" alt="Discover and Learn, Interactive Labs, Architect and Build, Deploy and Scale" width="100%" />
 
 ---
 
@@ -167,8 +160,6 @@ Are you an MUJ student who wants to add features, optimize performance or build 
 
 <div align="center">
 
-**Built with 🧡 by the AWS Student Builder Group, MUJ**
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:232F3E,100:FF9900&height=100&section=footer" alt="" width="100%" />
+**Built with 💜 by the AWS Student Builder Group, MUJ**
 
 </div>
