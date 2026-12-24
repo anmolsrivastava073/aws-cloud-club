@@ -2,7 +2,7 @@ import { useParams, Link } from 'react-router-dom';
 import React, { useEffect, useState } from 'react';
 import { Calendar, MapPin, Clock, ArrowLeft, Lock, ExternalLink, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { EVENTS } from '../constants';
+import { EVENTS } from '../data';
 
 export default function EventDetailsPage() {
   const { id } = useParams();

@@ -1,14 +1,19 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { useState } from 'react';
-import Navbar from './components/Navbar';
-import Footer from './components/Footer';
-import Preloader from './components/Preloader';
+import Navbar from './components/layout/Navbar';
+import Footer from './components/layout/Footer';
+import Preloader from './components/layout/Preloader';
 import LandingPage from './pages/LandingPage';
 import EventDetailsPage from './pages/EventDetailsPage';
 import NotFoundPage from './pages/NotFoundPage';
 
+/**
+ * /            home
+ * /event/:id   one event
+ * *            unknown URL
+ * The preloader runs only on the first visit to /.
+ */
 export default function App() {
-  // Only show the preloader if the user lands exactly on the root homepage
   const [showPreloader, setShowPreloader] = useState(() => {
     return window.location.pathname === '/';
   });
@@ -16,9 +21,9 @@ export default function App() {
   return (
     <Router>
       {showPreloader && <Preloader onComplete={() => setShowPreloader(false)} />}
-      
+
       <Navbar />
-      
+
       <div className="min-h-[100dvh]">
         <Routes>
           <Route path="/" element={<LandingPage introDone={!showPreloader} />} />
@@ -26,7 +31,7 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>
-      
+
       <Footer />
     </Router>
   );

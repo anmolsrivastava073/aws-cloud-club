@@ -12,26 +12,35 @@ Understanding the project topology is crucial for maintaining and updating the w
 
 ```text
 /src
- ├── /components       # Reusable modular UI elements
- │    ├── EventCard.tsx   # Renders individual event details and recaps
- │    └── CloudVisual.tsx # Animated cloud architecture visualizations
+ ├── main.tsx              # Mounts the app
+ ├── App.tsx               # Routes: /, /event/:id, and the 404 page
+ ├── /styles/global.css    # Tailwind theme, fonts, and shared classes
  │
- ├── /pages            # Main application views
- │    └── LandingPage.tsx # The primary homepage layout
+ ├── /data                 # 🛑 THE DATA HUB. Edit these files to change site content.
+ │    ├── events.ts           # EVENTS
+ │    ├── team.ts             # TEAM_SESSIONS and member lists
+ │    ├── faculty.ts          # FACULTY
+ │    ├── linkedin.ts         # LINKEDIN_URLS, keyed by member name
+ │    ├── initiatives.ts      # Initiative cards and the community link
+ │    └── index.ts            # Re-exports everything above
  │
- ├── /types            # TypeScript definitions & schemas
- │    └── index.ts        # Interfaces for Event, Member, and Faculty data models
+ ├── /types/index.ts       # Event, Member, Faculty, and Speaker shapes
  │
- └── constants.ts      # 🛑 THE DATA HUB: All events, members, and faculty are stored here.
-                       # Edit this state file to update content without touching UI code.
+ ├── /pages                # One file per route
+ │    ├── LandingPage.tsx     # Composes the homepage sections, in order
+ │    ├── EventDetailsPage.tsx
+ │    └── NotFoundPage.tsx
+ │
+ └── /components
+      ├── /layout            # Navbar, Footer, Preloader (shown on every page)
+      ├── /home              # Homepage sections, one component each
+      ├── /events            # EventCard
+      └── /brand             # Logo and visual components
 
-/public                # Static assets exposed to the browser
- ├── /images           # All photographs, headshots, and event recaps
- │    ├── about1.jpeg     
- │    ├── about2.jpeg     
- │    └── newlogo.jpg     # Default placeholder image
- └── /aws              # AWS specific branding assets
-      └── aws.svg         # Background architecture grid graphic
+/public                     # Static assets exposed to the browser
+ ├── /images                # Photographs and event recaps
+ ├── /people                # Team and faculty portraits
+ └── /aws                   # AWS service icons
 ```
 
 ## ⚙️ Core Infrastructure & Features
@@ -61,11 +70,12 @@ A dedicated, responsive grid highlighting our Faculty Coordinators with hover-to
 
 The entire website is strictly data-driven. **You do not need to modify any React components to update the site data.**
 
-Open **`src/constants.ts`** and modify the respective arrays:
+Open the file under **`src/data/`** that owns the list, and keep the object shape in `src/types/index.ts`:
 
-1. **To Provision an Event:** Find the `EVENTS` array and append a new object following the schema.
-2. **To Update Builders (Members):** Find the `MEMBERS` array. Add the member's name, position, and category. Ensure their image asset is uploaded to `/public/images/`.
-3. **To Update Faculty:** Find the `FACULTY` array to update coordinator parameters.
+1. **To Provision an Event:** Append an object to `EVENTS` in `src/data/events.ts`.
+2. **To Update Builders (Members):** Edit the session arrays in `src/data/team.ts`. Add the member's name, position, and category, upload their portrait to `/public/people/`, and add their profile to `src/data/linkedin.ts` under that exact name.
+3. **To Update Faculty:** Edit `FACULTY` in `src/data/faculty.ts`.
+4. **To Update the initiatives deck:** Edit `DECK_CARDS` in `src/data/initiatives.ts`.
 
 ## 🛠️ Local Setup & Development
 
