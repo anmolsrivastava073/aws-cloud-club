@@ -1,6 +1,6 @@
 import { memo, useEffect, useState, useRef, type MutableRefObject } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import LaserLogoBuild from './LaserLogoBuild';
+import LaserLogoBuild from '../brand/LaserLogoBuild';
 
 const TITLE_PHRASE = 'AWS STUDENT BUILDER GROUP';
 const SUBTITLE_PHRASE = 'MANIPAL UNIVERSITY JAIPUR';

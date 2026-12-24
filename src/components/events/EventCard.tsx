@@ -1,7 +1,7 @@
 import React from 'react';
 import { Calendar, MapPin, ArrowUpRight, Clock, Mic } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Event } from '../types/index';
+import { Event } from '../../types';
 import { motion } from 'motion/react';
 
 /**
