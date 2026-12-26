@@ -15,7 +15,7 @@ const TEAM_CARD_CLASS =
 const CO_LEAD_CARD_CLASS =
   'w-[calc((100%-1rem)/3)] sm:w-[calc((100%-2rem)/3)] md:w-[calc((100%-5rem)/6)] h-auto';
 
-// Working Team: 7 per row from md up, so SWT + JWT fit in 4 rows
+// Working Team: 7 per row from md up when the team is large
 const WORKING_CARD_CLASS =
   'w-[calc((100%-1rem)/3)] sm:w-[calc((100%-2rem)/3)] md:w-[calc((100%-6rem)/7)] h-auto';
 
@@ -104,7 +104,7 @@ function MemberCard({
           onError={handleImageError}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none z-20" />
-        
+
         {/* Click anywhere on the photo to view it larger */}
         <button
           type="button"
@@ -191,7 +191,7 @@ function PhotoViewer({ member, onClose }: { member: TeamMember; onClose: () => v
             type="button"
             onClick={onClose}
             aria-label="Close photo"
-            className="absolute top-2 left-2 z-40 inline-flex items-center justify-center w-8 h-8 rounded-full bg-black/60 text-white hover:bg-black"
+            className="absolute top-2 right-2 z-40 inline-flex items-center justify-center w-8 h-8 rounded-full bg-black/60 text-white hover:bg-black"
           >
             <X className="w-4 h-4" />
           </button>
@@ -242,11 +242,21 @@ export default function TeamSection() {
     [captain, coCaptain, ...teamLeads, ...teamCoLeads].map((m) => m?.id)
   );
   const rest = MEMBERS.filter((m) => !assigned.has(m.id));
-  // Seniors first, then juniors, all in one grid
-  const rank = (m: TeamMember) => (m.position.includes('JWT') ? 1 : 0);
-  const workingTeam = [...rest].sort((a, b) => rank(a) - rank(b));
+  // Seniors and juniors get separate titles and grids
+  const isJunior = (m: TeamMember) => m.position?.toUpperCase().includes('JWT');
+  const hasSplit = rest.some((m) => /SWT|JWT/i.test(m.position ?? ''));
+  const workingGroups = [
+    {
+      title: hasSplit ? 'Senior Working Team' : 'Working Team',
+      members: rest.filter((m) => !isJunior(m)),
+    },
+    {
+      title: 'Junior Working Team',
+      members: rest.filter((m) => isJunior(m)),
+    },
+  ].filter((group) => group.members.length > 0);
   // Small cards are only needed for a large team
-  const isLargeTeam = workingTeam.length > 15;
+  const isLargeTeam = rest.length > 15;
   const workingCardClass = isLargeTeam ? WORKING_CARD_CLASS : TEAM_CARD_CLASS;
 
   return (
@@ -254,7 +264,7 @@ export default function TeamSection() {
       {/* 👥 1. MEMBERS SECTION */}
       <section id="members" className="py-12 sm:py-24 border-b border-black/10 bg-[#f5f3ef]">
         <div className="max-w-6xl mx-auto px-4">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -267,7 +277,7 @@ export default function TeamSection() {
               Meet the passionate builders and student leaders driving the AWS Student Builder Group MUJ.
             </p>
           </motion.div>
-          
+
           <div className="flex justify-center mb-10 sm:mb-16 overflow-x-auto pb-4 sm:pb-0 px-2">
             <div
               role="tablist"
@@ -310,7 +320,7 @@ export default function TeamSection() {
               })}
             </div>
           </div>
-          
+
           <AnimatePresence mode="wait">
             <motion.div
               key={activeSession.id}
@@ -322,6 +332,15 @@ export default function TeamSection() {
               {/* TIER 1 */}
               {(captain || coCaptain) && (
                 <div className="mb-10 sm:mb-16">
+                  <div className="text-center mb-8 sm:mb-10">
+                    <h3 className="text-xl sm:text-3xl font-bold tracking-tight text-[#111111]">
+                      {captain && coCaptain
+                        ? 'Captain and Co-Captain'
+                        : captain
+                          ? 'Captain'
+                          : 'Co-Captain'}
+                    </h3>
+                  </div>
                   <div className="flex justify-center gap-3 sm:gap-6 max-w-lg mx-auto">
                     {captain && (
                       <MemberCard member={captain} onView={setViewing} variant="hero" className={HERO_CARD_CLASS} />
@@ -373,15 +392,15 @@ export default function TeamSection() {
                 </div>
               )}
               {/* TIER 3 */}
-              {workingTeam.length > 0 && (
-                <div>
+              {workingGroups.map((group) => (
+                <div key={group.title} className="mb-14 sm:mb-20 last:mb-0">
                   <div className="text-center mb-8 sm:mb-10">
                     <h3 className="text-xl sm:text-3xl font-bold tracking-tight text-[#111111]">
-                      Working Team
+                      {group.title}
                     </h3>
                   </div>
                   <div className={TEAM_GRID_CLASS}>
-                    {workingTeam.map((member, i) => (
+                    {group.members.map((member, i) => (
                       <MemberCard
                         key={member.id}
                         member={member}
@@ -392,7 +411,7 @@ export default function TeamSection() {
                     ))}
                   </div>
                 </div>
-              )}
+              ))}
             </motion.div>
           </AnimatePresence>
         </div>
