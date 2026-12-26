@@ -39,10 +39,12 @@ const initials = (name: string) =>
 
 export default function EventCard({
   event,
-  index
+  index,
+  interactive = true
 }: {
   event: Event;
   index: number;
+  interactive?: boolean;
   key?: string;
 }) {
   const e = event as Event & EventExtras;
@@ -68,16 +70,15 @@ export default function EventCard({
     ? 'Tomorrow'
     : `In ${daysLeft} days`;
 
-  return (
-    <Link to={`/event/${event.id}`} className="block h-full group">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        whileHover={{ y: -4 }}
-        viewport={{ once: true }}
-        transition={{ delay: index * 0.1, duration: 0.3 }}
-        className="h-full"
-      >
+  const cardContent = (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      whileHover={interactive ? { y: -4 } : undefined}
+      viewport={{ once: true }}
+      transition={{ delay: index * 0.1, duration: 0.3 }}
+      className="h-full"
+    >
         {/* Sharp corners kept on purpose, to match the rest of the site */}
         <div
           className={`relative flex flex-col h-full bg-white rounded-none border overflow-hidden transition-all duration-300 ${
@@ -202,19 +203,30 @@ export default function EventCard({
               {expired && e.attendees ? `${e.attendees} attended` : expired ? 'Event completed' : 'Free for MUJ students'}
             </span>
 
-            <span
-              className={`inline-flex items-center gap-1.5 text-sm font-bold transition-colors duration-300 ${
-                expired
-                  ? 'text-gray-900 group-hover:text-[#9b5cff]'
-                  : 'text-[#9b5cff] group-hover:text-[#8040df]'
-              }`}
-            >
-              {expired ? 'View Recap & Photos' : today ? 'Join Today' : 'Register Now'}
-              <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </span>
+            {interactive && (
+              <span
+                className={`inline-flex items-center gap-1.5 text-sm font-bold transition-colors duration-300 ${
+                  expired
+                    ? 'text-gray-900 group-hover:text-[#9b5cff]'
+                    : 'text-[#9b5cff] group-hover:text-[#8040df]'
+                }`}
+              >
+                {expired ? 'View Recap & Photos' : today ? 'Join Today' : 'Register Now'}
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </span>
+            )}
           </div>
         </div>
       </motion.div>
+  );
+
+  if (!interactive) {
+    return <div className="block h-full">{cardContent}</div>;
+  }
+
+  return (
+    <Link to={`/events/event${event.id}`} className="block h-full group">
+      {cardContent}
     </Link>
   );
 }

@@ -125,7 +125,7 @@ function FallingCloud404({ reduceMotion }: { reduceMotion: boolean }) {
 }
 
 const NEXT_LINKS = [
-  { title: 'Latest event', sub: 'Cloud Quest recap and photos', to: '/event/3' },
+  { title: 'Latest event', sub: 'Cloud Quest recap and photos', to: '/events/event3' },
   {
     title: 'Meetup',
     sub: 'RSVP for upcoming sessions',

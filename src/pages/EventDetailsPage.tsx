@@ -5,8 +5,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { EVENTS } from '../data';
 
 export default function EventDetailsPage() {
-  const { id } = useParams();
-  const event = EVENTS.find((e) => e.id === id);
+  const { eventId } = useParams();
+  const event = EVENTS.find((e) => eventId === `event${e.id}`);
 
   // State for the image lightbox
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
@@ -23,7 +23,7 @@ export default function EventDetailsPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [id]);
+  }, [eventId]);
 
   // Lock body scroll when lightbox is open
   useEffect(() => {
@@ -60,7 +60,7 @@ export default function EventDetailsPage() {
           {/* BACK LINK */}
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
             <Link
-              to="/"
+              to="/events"
               className="inline-flex items-center gap-1.5 sm:gap-2 text-[#666666] hover:text-[#9B5CFF] transition-colors mb-6 sm:mb-10 text-xs sm:text-sm font-semibold"
             >
               <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />

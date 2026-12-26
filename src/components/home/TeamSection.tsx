@@ -1,14 +1,23 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Linkedin } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Linkedin, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { TEAM_SESSIONS, LINKEDIN_URLS } from '../../data';
 
-// Same column counts as before (2 / 3 / 4 / 5), but leftover cards center on the last row
+// Cards wrap and center; leftover cards sit in the middle of the last row
 const TEAM_GRID_CLASS =
-  'flex flex-wrap justify-center gap-3 sm:gap-5 max-w-6xl mx-auto';
+  'flex flex-wrap justify-center gap-2 sm:gap-4 max-w-6xl mx-auto';
 
+// Phones: 3 per row. From md up: 5 per row (Leads) and 6 per row (Co-Leads)
 const TEAM_CARD_CLASS =
-  'w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-2.5rem)/3)] md:w-[calc((100%-3.75rem)/4)] lg:w-[calc((100%-5rem)/5)] h-auto';
+  'w-[calc((100%-1rem)/3)] sm:w-[calc((100%-2rem)/3)] md:w-[calc((100%-4rem)/5)] h-auto';
+
+const CO_LEAD_CARD_CLASS =
+  'w-[calc((100%-1rem)/3)] sm:w-[calc((100%-2rem)/3)] md:w-[calc((100%-5rem)/6)] h-auto';
+
+// Working Team: 7 per row from md up, so SWT + JWT fit in 4 rows
+const WORKING_CARD_CLASS =
+  'w-[calc((100%-1rem)/3)] sm:w-[calc((100%-2rem)/3)] md:w-[calc((100%-6rem)/7)] h-auto';
 
 const HERO_CARD_CLASS =
   'w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-1.5rem)/2)] h-auto';
@@ -31,38 +40,41 @@ const handleImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
 // 👤 Reusable team member card
 type TeamMember = (typeof TEAM_SESSIONS)[number]['members'][number];
 
+// 🔗 LinkedIn icon pinned to the top-left corner
+function LinkedInCorner({ name, url }: { name: string; url: string }) {
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${name} on LinkedIn`}
+      title={`${name} on LinkedIn`}
+      className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 z-40 inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-white/95 text-[#0A66C2] shadow-md hover:bg-[#0A66C2] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
+    >
+      <Linkedin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+    </a>
+  );
+}
+
 function MemberCard({
   member,
+  onView,
   variant = 'standard',
   delay = 0,
   className = '',
 }: {
+  key?: React.Key;
   member: TeamMember;
+  onView: (member: TeamMember) => void;
   variant?: 'hero' | 'standard';
   delay?: number;
   className?: string;
 }) {
   const isHero = variant === 'hero';
   const linkedin = LINKEDIN_URLS[member.name];
-  const [showLink, setShowLink] = useState(false);
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!showLink) return;
-    const handleOutside = (e: Event) => {
-      if (cardRef.current && !cardRef.current.contains(e.target as Node)) {
-        setShowLink(false);
-      }
-    };
-    document.addEventListener('pointerdown', handleOutside);
-    return () => document.removeEventListener('pointerdown', handleOutside);
-  }, [showLink]);
 
   return (
     <motion.div
-      ref={cardRef}
-      onClick={() => linkedin && setShowLink((v) => !v)}
-      onMouseLeave={() => setShowLink(false)}
       initial={{ opacity: 0, y: isHero ? 24 : 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: isHero ? 0.4 : 0.35, delay }}
@@ -93,33 +105,15 @@ function MemberCard({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none z-20" />
         
-        {/* 🔗 LinkedIn button */}
-        {linkedin && (
-          <>
-          <div
-            className={`absolute inset-0 z-[25] pointer-events-none bg-gradient-to-b from-black/30 via-black/60 to-black/30 transition-opacity duration-300 ${
-              showLink ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-            }`}
-          />
-          <div className="absolute inset-0 z-40 flex items-center justify-center pointer-events-none">
-            <a
-              href={linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${member.name} on LinkedIn`}
-              title={`${member.name} on LinkedIn`}
-              className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-md bg-white/95 text-[#0A66C2] text-[10px] sm:text-xs font-semibold shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 hover:bg-[#0A66C2] hover:text-white transition-all duration-300 ${
-                showLink
-                  ? 'opacity-100 scale-100 pointer-events-auto'
-                  : 'opacity-0 scale-95 pointer-events-none group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto'
-              }`}
-            >
-              <Linkedin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span>LinkedIn</span>
-            </a>
-          </div>
-          </>
-        )}
+        {/* Click anywhere on the photo to view it larger */}
+        <button
+          type="button"
+          onClick={() => onView(member)}
+          aria-label={`View photo of ${member.name}`}
+          className="absolute inset-0 z-[35] cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#9b5cff]"
+        />
+
+        {linkedin && <LinkedInCorner name={member.name} url={linkedin} />}
 
         {isHero ? (
           <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-5 z-30 flex flex-col items-center text-center">
@@ -131,15 +125,81 @@ function MemberCard({
             </p>
           </div>
         ) : (
-          <div className="absolute bottom-0 left-0 right-0 p-2.5 sm:p-4 z-30 flex flex-col items-center text-center">
-            <h4 className="text-[11px] sm:text-sm font-bold text-white group-hover:text-[#b784ff] transition-colors mb-0.5 drop-shadow-md leading-snug line-clamp-2">
+          <div className="absolute bottom-0 left-0 right-0 p-1.5 sm:p-2.5 z-30 flex flex-col items-center text-center">
+            <h4 className="text-[10px] sm:text-xs font-bold text-white group-hover:text-[#b784ff] transition-colors mb-0.5 drop-shadow-md leading-tight line-clamp-2">
               {member.name}
             </h4>
-            <p className="text-[#b784ff] font-semibold text-[9px] sm:text-xs drop-shadow-sm whitespace-nowrap truncate">
+            <p className="text-[#b784ff] font-semibold text-[8px] sm:text-[10px] drop-shadow-sm leading-tight line-clamp-3">
               {member.position}
             </p>
           </div>
         )}
+      </div>
+    </motion.div>
+  );
+}
+
+// 🔍 Full-size photo viewer
+function PhotoViewer({ member, onClose }: { member: TeamMember; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const linkedin = LINKEDIN_URLS[member.name];
+
+  useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', handleKey);
+    closeRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKey);
+      previousFocus?.focus();
+    };
+  }, [onClose]);
+
+  return (
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label={member.name}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={onClose}
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/85 p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-[min(26rem,calc((100vh-8rem)*0.75))] rounded-2xl overflow-hidden bg-[#18181b]"
+      >
+        <div className="aspect-[3/4] relative">
+          <div className="absolute inset-0 flex items-center justify-center text-5xl font-bold text-[#b784ff]">
+            {getInitials(member.name)}
+          </div>
+          <img
+            src={member.image}
+            alt={member.name}
+            className="absolute inset-0 w-full h-full object-cover"
+            onError={handleImageError}
+          />
+          {linkedin && <LinkedInCorner name={member.name} url={linkedin} />}
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close photo"
+            className="absolute top-2 left-2 z-40 inline-flex items-center justify-center w-8 h-8 rounded-full bg-black/60 text-white hover:bg-black"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <div className="p-4 text-center">
+          <h3 className="text-lg font-bold text-white">{member.name}</h3>
+          <p className="text-[#b784ff] text-sm font-semibold">{member.position}</p>
+        </div>
       </div>
     </motion.div>
   );
@@ -152,6 +212,8 @@ export default function TeamSection() {
     TEAM_SESSIONS.find((s) => s.id === activeSessionId) ?? TEAM_SESSIONS[0];
 
   const MEMBERS = activeSession.members;
+  const [viewing, setViewing] = useState<TeamMember | null>(null);
+  const closeViewer = React.useCallback(() => setViewing(null), []);
 
   const captain = MEMBERS.find(
     (m) =>
@@ -176,13 +238,16 @@ export default function TeamSection() {
       m.position?.toLowerCase().includes('co-lead') &&
       !m.position?.toLowerCase().includes('swt')
   );
-  const swtMembers = MEMBERS.filter(
-    (m) =>
-      m.id !== captain?.id &&
-      m.id !== coCaptain?.id &&
-      (m.position?.toLowerCase().includes('swt') ||
-        (!teamLeads.some((l) => l.id === m.id) && !teamCoLeads.some((c) => c.id === m.id)))
+  const assigned = new Set(
+    [captain, coCaptain, ...teamLeads, ...teamCoLeads].map((m) => m?.id)
   );
+  const rest = MEMBERS.filter((m) => !assigned.has(m.id));
+  // Seniors first, then juniors, all in one grid
+  const rank = (m: TeamMember) => (m.position.includes('JWT') ? 1 : 0);
+  const workingTeam = [...rest].sort((a, b) => rank(a) - rank(b));
+  // Small cards are only needed for a large team
+  const isLargeTeam = workingTeam.length > 15;
+  const workingCardClass = isLargeTeam ? WORKING_CARD_CLASS : TEAM_CARD_CLASS;
 
   return (
     <>
@@ -259,10 +324,10 @@ export default function TeamSection() {
                 <div className="mb-10 sm:mb-16">
                   <div className="flex justify-center gap-3 sm:gap-6 max-w-lg mx-auto">
                     {captain && (
-                      <MemberCard member={captain} variant="hero" className={HERO_CARD_CLASS} />
+                      <MemberCard member={captain} onView={setViewing} variant="hero" className={HERO_CARD_CLASS} />
                     )}
                     {coCaptain && (
-                      <MemberCard member={coCaptain} variant="hero" delay={0.1} className={HERO_CARD_CLASS} />
+                      <MemberCard member={coCaptain} onView={setViewing} variant="hero" delay={0.1} className={HERO_CARD_CLASS} />
                     )}
                   </div>
                 </div>
@@ -272,7 +337,7 @@ export default function TeamSection() {
                 <div className="mb-14 sm:mb-20">
                   <div className="text-center mb-8 sm:mb-10">
                     <h3 className="text-xl sm:text-3xl font-bold tracking-tight text-[#111111]">
-                      Leads and Co leads
+                      Executives
                     </h3>
                   </div>
                   {teamLeads.length > 0 && (
@@ -282,6 +347,7 @@ export default function TeamSection() {
                           <MemberCard
                             key={member.id}
                             member={member}
+                            onView={setViewing}
                             delay={(i % 5) * 0.07}
                             className={TEAM_CARD_CLASS}
                           />
@@ -296,8 +362,9 @@ export default function TeamSection() {
                           <MemberCard
                             key={member.id}
                             member={member}
+                            onView={setViewing}
                             delay={(i % 5) * 0.07}
-                            className={TEAM_CARD_CLASS}
+                            className={CO_LEAD_CARD_CLASS}
                           />
                         ))}
                       </div>
@@ -306,20 +373,21 @@ export default function TeamSection() {
                 </div>
               )}
               {/* TIER 3 */}
-              {swtMembers.length > 0 && (
+              {workingTeam.length > 0 && (
                 <div>
                   <div className="text-center mb-8 sm:mb-10">
                     <h3 className="text-xl sm:text-3xl font-bold tracking-tight text-[#111111]">
-                      {activeSession.workingTeamLabel}
+                      Working Team
                     </h3>
                   </div>
                   <div className={TEAM_GRID_CLASS}>
-                    {swtMembers.map((member, i) => (
+                    {workingTeam.map((member, i) => (
                       <MemberCard
                         key={member.id}
                         member={member}
-                        delay={(i % 5) * 0.07}
-                        className={TEAM_CARD_CLASS}
+                        onView={setViewing}
+                        delay={(i % 7) * 0.05}
+                        className={workingCardClass}
                       />
                     ))}
                   </div>
@@ -330,6 +398,12 @@ export default function TeamSection() {
         </div>
       </section>
 
+      {createPortal(
+        <AnimatePresence>
+          {viewing && <PhotoViewer key={viewing.id} member={viewing} onClose={closeViewer} />}
+        </AnimatePresence>,
+        document.body
+      )}
     </>
   );
 }
