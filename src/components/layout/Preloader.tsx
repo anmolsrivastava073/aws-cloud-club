@@ -1,14 +1,105 @@
-import { useEffect, useState, useRef } from 'react';
+import { memo, useEffect, useState, useRef, type MutableRefObject } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { CHIP_ROWS, CHIP_CELL, CHIP_SIZE, CHIP_PURPLE } from '../brand/ChipLogo';
+import LaserLogoBuild from '../brand/LaserLogoBuild';
 
-const TOTAL_MS = 1650;
-const EXIT_MS = 450;
+const TITLE_PHRASE = 'AWS STUDENT BUILDER GROUP';
+const SUBTITLE_PHRASE = 'MANIPAL UNIVERSITY JAIPUR';
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const JUMBLE_COLORS = ['#B784FF', '#FAF8F5', '#9B5CFF', '#FFFFFF', '#D8B4FE'];
+const LOCKED_COLOR = '#FAF8F5';
+const MOBILE_QUERY = '(max-width: 767px), (pointer: coarse)';
+
+const TITLE_START = 2200;
+const TITLE_DURATION = 1800;
+const SUB_START = 2700;
+const SUB_DURATION = 1400;
+// The text is invisible until 2.1s, so there is no point scrambling before this
+const SCRAMBLE_FROM = 2100;
+
+const pick = <T,>(list: ArrayLike<T>) => list[Math.floor(Math.random() * list.length)];
+
+type LetterStyle = { base: string; jumble: string; locked: string; justLocked: string };
+
+const TITLE_STYLE: LetterStyle = {
+  base: 'inline-block font-bold transition-colors duration-100',
+  jumble: 'drop-shadow-[0_0_8px_rgba(183,132,255,0.7)]',
+  locked: 'drop-shadow-[0_0_10px_rgba(250,248,245,0.35)]',
+  justLocked: 'drop-shadow-[0_0_16px_#b784ff]',
+};
+
+const SUB_STYLE: LetterStyle = {
+  base: 'inline-block font-semibold transition-colors duration-100',
+  jumble: 'drop-shadow-[0_0_6px_rgba(183,132,255,0.5)]',
+  locked: 'drop-shadow-[0_0_8px_rgba(250,248,245,0.3)]',
+  justLocked: 'drop-shadow-[0_0_14px_#b784ff]',
+};
+
+// No filters or colour transitions on phones: they repaint every letter on every change
+const LITE_STYLE: LetterStyle = { base: 'inline-block', jumble: '', locked: '', justLocked: '' };
+
+type LetterRefs = MutableRefObject<(HTMLSpanElement | null)[]>;
+
+// Rendered once. The animation loop edits these spans directly, without React re-renders.
+const ScrambleWords = memo(function ScrambleWords({
+  phrase,
+  refs,
+  style,
+  lite,
+}: {
+  phrase: string;
+  refs: LetterRefs;
+  style: LetterStyle;
+  lite: boolean;
+}) {
+  const [initial] = useState(() =>
+    phrase.split('').map(() => ({ char: pick(GLYPHS), color: pick(JUMBLE_COLORS) }))
+  );
+  let index = 0;
+
+  return (
+    <>
+      {phrase.split(' ').map((word, wIdx) => {
+        const start = index;
+        index += word.length + 1;
+        return (
+          <span key={wIdx} className="inline-block whitespace-nowrap">
+            {word.split('').map((target, cIdx) => {
+              const i = start + cIdx;
+              const glyph = (
+                <span
+                  ref={(el) => {
+                    refs.current[i] = el;
+                  }}
+                  style={{ color: initial[i].color }}
+                  className={`${style.base} ${style.jumble} ${lite ? 'absolute inset-0 text-center' : ''}`}
+                >
+                  {initial[i].char}
+                </span>
+              );
+              if (!lite) return <span key={cIdx} className="contents">{glyph}</span>;
+              // The hidden real letter reserves the width, so the layout never shifts
+              return (
+                <span key={cIdx} className="relative inline-block">
+                  <span className="invisible">{target}</span>
+                  {glyph}
+                </span>
+              );
+            })}
+          </span>
+        );
+      })}
+    </>
+  );
+});
 
 export default function Preloader({ onComplete }: { onComplete: () => void }) {
+  const [lite] = useState(() => window.matchMedia(MOBILE_QUERY).matches);
   const [isVisible, setIsVisible] = useState(true);
   const [isExiting, setIsExiting] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [titleDone, setTitleDone] = useState(false);
+
+  const titleRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const subRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
@@ -20,161 +111,166 @@ export default function Preloader({ onComplete }: { onComplete: () => void }) {
     };
   }, [isExiting]);
 
-  useEffect(() => {
-    let rafId = 0;
-    const start = performance.now();
-
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const linear = Math.min(elapsed / TOTAL_MS, 1);
-      // Smooth ease-out cubic so it accelerates early and lands cleanly at 100
-      const eased = 1 - Math.pow(1 - linear, 3);
-      setProgress(Math.round(eased * 100));
-
-      if (linear >= 1) {
-        setIsExiting(true);
-        return;
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, []);
-
+  // Fade out, then unmount and notify the parent exactly once
   useEffect(() => {
     if (!isExiting) return;
-    const timer = window.setTimeout(() => {
+    const timer = setTimeout(() => {
       setIsVisible(false);
       onCompleteRef.current();
-    }, EXIT_MS);
-    return () => window.clearTimeout(timer);
+    }, 1000);
+    return () => clearTimeout(timer);
   }, [isExiting]);
 
-  const statusText =
-    progress < 35
-      ? 'Connecting chapter'
-      : progress < 75
-        ? 'Loading workshops & team'
-        : 'Ready';
+  useEffect(() => {
+    const letterStyle = (s: LetterStyle) => (lite ? LITE_STYLE : s);
+    const textInterval = lite ? 60 : 0;
+    const colorInterval = lite ? 120 : 60;
+
+    let frame = 0;
+    let endTimer: ReturnType<typeof setTimeout>;
+    let lastText = 0;
+    let lastColor = 0;
+    const locked = { title: 0, sub: 0 };
+
+    const update = (
+      key: 'title' | 'sub',
+      phrase: string,
+      els: (HTMLSpanElement | null)[],
+      style: LetterStyle,
+      resolved: number,
+      flipColors: boolean
+    ) => {
+      const previous = locked[key];
+      // Lock newly resolved letters once
+      for (let i = Math.max(previous - 1, 0); i < resolved; i++) {
+        const el = els[i];
+        if (!el) continue;
+        el.textContent = phrase[i];
+        el.style.color = LOCKED_COLOR;
+        const glow = i === resolved - 1 ? style.justLocked : style.locked;
+        el.className = `${style.base} ${glow} ${lite ? 'absolute inset-0 text-center' : ''}`;
+      }
+      locked[key] = resolved;
+      // Scramble only the letters still unresolved
+      for (let i = resolved; i < phrase.length; i++) {
+        const el = els[i];
+        if (!el) continue;
+        el.textContent = pick(GLYPHS);
+        if (flipColors) el.style.color = pick(JUMBLE_COLORS);
+      }
+    };
+
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const finished = elapsed >= Math.max(TITLE_START + TITLE_DURATION, SUB_START + SUB_DURATION);
+
+      if (finished || (elapsed >= SCRAMBLE_FROM && now - lastText >= textInterval)) {
+        lastText = now;
+        const flipColors = now - lastColor > colorInterval;
+        if (flipColors) lastColor = now;
+
+        const progress = (start: number, duration: number, total: number) =>
+          Math.floor(Math.max(0, Math.min((elapsed - start) / duration, 1)) * total);
+
+        update('title', TITLE_PHRASE, titleRefs.current, letterStyle(TITLE_STYLE),
+          progress(TITLE_START, TITLE_DURATION, TITLE_PHRASE.length), flipColors);
+        update('sub', SUBTITLE_PHRASE, subRefs.current, letterStyle(SUB_STYLE),
+          progress(SUB_START, SUB_DURATION, SUBTITLE_PHRASE.length), flipColors);
+      }
+
+      if (finished) {
+        setTitleDone(true);
+        endTimer = setTimeout(() => setIsExiting(true), 900);
+      } else {
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
+    frame = requestAnimationFrame(tick);
+    // Fallback in case animation frames stall
+    const safetyTimer = setTimeout(() => setIsExiting(true), 6000);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(endTimer);
+      clearTimeout(safetyTimer);
+    };
+  }, [lite]);
+
+  const glowPosition =
+    'absolute top-[38%] md:top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] max-w-[600px] aspect-[4/3] pointer-events-none';
 
   return (
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          key="editorial-preloader"
-          role="status"
-          aria-label="Loading AWS Student Builder Group MUJ"
-          initial={{ opacity: 1, y: 0 }}
-          animate={
-            isExiting
-              ? { opacity: 0, y: -18 }
-              : { opacity: 1, y: 0 }
-          }
+          key="decipher-preloader"
+          // Pure cross-fade: no scale or blur, so every element stays pixel-aligned
+          // with the hero section that is revealed underneath.
+          initial={{ opacity: 1 }}
+          animate={{ opacity: isExiting ? 0 : 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: EXIT_MS / 1000, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[99999] flex flex-col justify-between bg-[#f5f3ef] text-[#18181b] aws-grid-bg px-6 py-6 sm:px-10 sm:py-8 select-none overflow-hidden"
+          transition={{ duration: 1.0, ease: 'easeInOut' }}
+          className="fixed inset-0 z-[99999] h-[100dvh] min-h-[850px] w-full select-none overflow-hidden bg-[#08040F] pointer-events-none"
         >
-          {/* Top bar */}
-          <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.14em] text-[#52525b]">
-            <span className="flex items-center gap-2">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#9b5cff]" />
-              AWS SBG · MUJ
-            </span>
-            <button
-              type="button"
-              onClick={() => setIsExiting(true)}
-              className="px-3 py-1 rounded-full border border-black/15 bg-white/80 hover:bg-white hover:border-black/30 text-[#18181b] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff]"
-            >
-              Skip
-            </button>
-          </div>
+          <div className="absolute inset-0 bg-radial from-[#9b5cff]/20 via-[#08040F] to-[#05020a] pointer-events-none" />
 
-          {/* Center mark & wordmark */}
-          <div className="flex flex-col items-center justify-center text-center my-auto">
-            <div className="relative w-20 h-20 sm:w-24 sm:h-24 mb-7 flex items-center justify-center">
-              <svg
-                viewBox={`-8 -8 ${CHIP_SIZE + 16} ${CHIP_SIZE + 16}`}
-                className="w-full h-full"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
+          {/* BACKGROUND GLOW: a static gradient on phones, since large blurs are costly */}
+          {lite ? (
+            <div
+              className={glowPosition}
+              style={{ background: 'radial-gradient(closest-side, rgba(155,92,255,0.14), transparent)' }}
+            />
+          ) : (
+            <motion.div
+              animate={{ scale: [0.95, 1.25, 0.95], opacity: [0.25, 0.45, 0.25] }}
+              transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
+              className={`${glowPosition} bg-gradient-to-tr from-[#9b5cff]/25 via-[#b784ff]/15 to-transparent rounded-full blur-3xl`}
+            />
+          )}
+
+          <div className="absolute top-[38%] md:top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-7xl flex flex-col items-center justify-center text-center z-10 px-4 sm:px-8">
+            {/* Chip logo: built pixel by pixel by a laser, then slides up as the title deciphers */}
+            <motion.div
+              initial={{ scale: 1.35, y: 80 }}
+              animate={{ scale: [1.35, 1.35, 1.0], y: [80, 80, 0] }}
+              transition={{ times: [0, 0.65, 1.0], duration: 2.4, ease: [0.16, 1, 0.3, 1] }}
+              className="relative w-24 sm:w-32 md:w-40 lg:w-48 aspect-square mb-6 sm:mb-8 mx-auto flex items-center justify-center overflow-visible origin-center shrink-0"
+            >
+              <LaserLogoBuild className="h-full w-full" />
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 2.1, ease: [0.16, 1, 0.3, 1] }}
+              className="relative flex flex-col items-center justify-center w-full"
+            >
+              <h1
+                aria-label={TITLE_PHRASE}
+                className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight flex flex-wrap items-center justify-center gap-x-[0.35em] gap-y-3 sm:gap-y-4 leading-normal w-full max-w-[90vw]"
               >
-                {/* Faint blueprint grid of the chip */}
-                <g fill="none" stroke="rgba(17,17,17,0.1)" strokeWidth="0.6">
-                  {CHIP_ROWS.flatMap((cols, r) =>
-                    cols.map((c) => (
-                      <rect
-                        key={`bg-${r}-${c}`}
-                        x={c * CHIP_CELL}
-                        y={r * CHIP_CELL}
-                        width={CHIP_CELL}
-                        height={CHIP_CELL}
-                      />
-                    ))
-                  )}
-                </g>
+                <ScrambleWords phrase={TITLE_PHRASE} refs={titleRefs} style={lite ? LITE_STYLE : TITLE_STYLE} lite={lite} />
+              </h1>
 
-                {/* Crisp staggered pixel lock-in */}
-                <g shapeRendering="crispEdges">
-                  {CHIP_ROWS.flatMap((cols, r) =>
-                    cols.map((c, idx) => (
-                      <motion.rect
-                        key={`fg-${r}-${c}`}
-                        x={c * CHIP_CELL}
-                        y={r * CHIP_CELL}
-                        width={CHIP_CELL + 0.05}
-                        height={CHIP_CELL + 0.05}
-                        fill={CHIP_PURPLE}
-                        style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-                        initial={{ opacity: 0, scale: 0.45 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{
-                          delay: (r * 0.045) + (idx * 0.025),
-                          type: 'spring',
-                          stiffness: 420,
-                          damping: 26,
-                        }}
-                      />
-                    ))
-                  )}
-                </g>
-              </svg>
-            </div>
+              <h2
+                aria-label={SUBTITLE_PHRASE}
+                className="mt-3 sm:mt-4 text-xs sm:text-[13px] md:text-sm lg:text-base font-semibold uppercase tracking-[0.2em] sm:tracking-[0.25em] flex flex-wrap items-center justify-center gap-x-[0.8em] gap-y-2 sm:gap-y-3 leading-normal w-full max-w-[90vw] text-center"
+              >
+                <ScrambleWords phrase={SUBTITLE_PHRASE} refs={subRefs} style={lite ? LITE_STYLE : SUB_STYLE} lite={lite} />
+              </h2>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-              className="text-2xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.04em] leading-[1.05] text-[#18181b]"
-            >
-              AWS <span className="text-[#9b5cff]">Student Builder Group</span>
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-2.5 text-xs sm:text-sm font-mono uppercase tracking-[0.22em] text-[#52525b]"
-            >
-              Manipal University Jaipur
-            </motion.p>
-          </div>
-
-          {/* Bottom hairline progress bar */}
-          <div className="w-full max-w-md mx-auto">
-            <div className="flex items-center justify-between text-[11px] font-mono text-[#52525b] mb-2">
-              <span>{statusText}</span>
-              <span className="tabular-nums text-[#18181b] font-semibold">
-                {String(progress).padStart(3, '0')}%
-              </span>
-            </div>
-            <div className="w-full h-[2px] bg-black/10 overflow-hidden">
-              <motion.div
-                className="h-full bg-[#18181b] origin-left"
-                style={{ scaleX: progress / 100 }}
-                transition={{ ease: 'linear', duration: 0.05 }}
-              />
-            </div>
+              <div className="mt-5 sm:mt-6 flex items-center justify-center w-full">
+                <motion.div
+                  initial={{ scaleX: 0, opacity: 0 }}
+                  animate={{ scaleX: titleDone ? 1 : 0.4, opacity: titleDone ? 0.75 : 0.25 }}
+                  transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
+                  className="w-32 sm:w-80 h-[1.5px] bg-gradient-to-r from-transparent via-[#9b5cff] to-transparent"
+                />
+              </div>
+            </motion.div>
           </div>
         </motion.div>
       )}

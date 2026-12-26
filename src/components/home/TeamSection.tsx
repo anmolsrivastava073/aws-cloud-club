@@ -26,8 +26,15 @@ const getInitials = (name: string) =>
   name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
 
 const handleImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
-  // Hide broken image immediately to reveal the initials fallback without extra 404 retries
-  e.currentTarget.style.display = 'none';
+  const target = e.currentTarget;
+  const src = target.src;
+  if (src.endsWith('.png')) {
+    target.src = src.replace('.png', '.jpg');
+  } else if (src.endsWith('.jpg')) {
+    target.src = src.replace('.jpg', '.jpeg');
+  } else {
+    target.style.display = 'none';
+  }
 };
 
 // 👤 Reusable team member card
@@ -77,7 +84,7 @@ function MemberCard({
     >
       <div className="aspect-[3/4] relative overflow-hidden bg-[#18181b]">
         {/* Fallback avatar initials */}
-        <div className={`absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#18181b] to-[#120f1d] text-center ${isHero ? 'p-4' : 'p-3'}`}>
+        <div className={`absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#1e1b2e] to-[#120f1d] text-center ${isHero ? 'p-4' : 'p-3'}`}>
           <div
             className={`rounded-full bg-[#9b5cff]/20 border border-[#9b5cff]/40 flex items-center justify-center font-bold text-[#b784ff] mb-2 shadow-inner ${
               isHero ? 'w-14 h-14 sm:w-16 sm:h-16 text-lg sm:text-xl' : 'w-10 h-10 sm:w-12 sm:h-12 text-sm sm:text-base'
@@ -184,7 +191,7 @@ function PhotoViewer({ member, onClose }: { member: TeamMember; onClose: () => v
             type="button"
             onClick={onClose}
             aria-label="Close photo"
-            className="absolute top-2 right-2 z-40 inline-flex items-center justify-center w-8 h-8 rounded-full bg-black/60 text-white hover:bg-black cursor-pointer"
+            className="absolute top-2 left-2 z-40 inline-flex items-center justify-center w-8 h-8 rounded-full bg-black/60 text-white hover:bg-black"
           >
             <X className="w-4 h-4" />
           </button>
@@ -329,7 +336,7 @@ export default function TeamSection() {
               {(teamLeads.length > 0 || teamCoLeads.length > 0) && (
                 <div className="mb-14 sm:mb-20">
                   <div className="text-center mb-8 sm:mb-10">
-                    <h3 className="text-xl sm:text-3xl font-bold tracking-tight text-[#18181b]">
+                    <h3 className="text-xl sm:text-3xl font-bold tracking-tight text-[#111111]">
                       Executives
                     </h3>
                   </div>
@@ -369,7 +376,7 @@ export default function TeamSection() {
               {workingTeam.length > 0 && (
                 <div>
                   <div className="text-center mb-8 sm:mb-10">
-                    <h3 className="text-xl sm:text-3xl font-bold tracking-tight text-[#18181b]">
+                    <h3 className="text-xl sm:text-3xl font-bold tracking-tight text-[#111111]">
                       Working Team
                     </h3>
                   </div>

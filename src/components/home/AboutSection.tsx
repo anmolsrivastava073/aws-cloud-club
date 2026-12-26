@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 
 interface CloudService {
   id: string;
@@ -196,130 +196,110 @@ export default function AboutSection() {
   }>({ active: false, lastX: 0, lastY: 0, moved: false });
 
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-  const [isVisible, setIsVisible] = useState(true);
-  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     activeIdxRef.current = hoveredIdx;
     hoverNodeRef.current = hoveredIdx;
   }, [hoveredIdx]);
 
-  // Only animate the 3D sphere while it is in the viewport
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsVisible(entry.isIntersecting),
-      { threshold: 0.05 }
-    );
-    observer.observe(stage);
-    return () => observer.disconnect();
-  }, []);
-
   // Smooth 60fps 3D projection loop
   useEffect(() => {
-    let rafId = 0;
+    let rafId: number;
 
-    const renderFrame = () => {
+    const tick = () => {
       const stage = stageRef.current;
-      if (!stage) return;
+      if (stage) {
+        const w = stage.clientWidth;
+        const h = stage.clientHeight;
+        const radius = Math.min(w, h) * 0.35;
+        const cx = w * 0.5;
+        const cy = h * 0.51;
 
-      const w = stage.clientWidth;
-      const h = stage.clientHeight;
-      const radius = Math.min(w, h) * 0.35;
-      const cx = w * 0.5;
-      const cy = h * 0.51;
+        if (!dragRef.current.active) {
+          const isHovering = hoverNodeRef.current !== null;
+          const targetVelY = isHovering ? 0.0005 : 0.003;
+          const targetVelX = isHovering ? 0 : 0.0007;
 
-      if (!dragRef.current.active && !reduceMotion) {
-        const isHovering = hoverNodeRef.current !== null;
-        const targetVelY = isHovering ? 0.0005 : 0.003;
-        const targetVelX = isHovering ? 0 : 0.0007;
+          velRef.current.x += (targetVelX - velRef.current.x) * 0.04;
+          velRef.current.y += (targetVelY - velRef.current.y) * 0.04;
 
-        velRef.current.x += (targetVelX - velRef.current.x) * 0.04;
-        velRef.current.y += (targetVelY - velRef.current.y) * 0.04;
+          rotRef.current.x += velRef.current.x;
+          rotRef.current.y += velRef.current.y;
+        }
 
-        rotRef.current.x += velRef.current.x;
-        rotRef.current.y += velRef.current.y;
-      }
+        const cosX = Math.cos(rotRef.current.x);
+        const sinX = Math.sin(rotRef.current.x);
+        const cosY = Math.cos(rotRef.current.y);
+        const sinY = Math.sin(rotRef.current.y);
 
-      const cosX = Math.cos(rotRef.current.x);
-      const sinX = Math.sin(rotRef.current.x);
-      const cosY = Math.cos(rotRef.current.y);
-      const sinY = Math.sin(rotRef.current.y);
+        const projected = BASE_POINTS.map((p) => {
+          // Rotate around Y
+          const x1 = p.x * cosY - p.z * sinY;
+          const z1 = p.x * sinY + p.z * cosY;
+          // Rotate around X
+          const y2 = p.y * cosX - z1 * sinX;
+          const z2 = p.y * sinX + z1 * cosX;
 
-      const projected = BASE_POINTS.map((p) => {
-        // Rotate around Y
-        const x1 = p.x * cosY - p.z * sinY;
-        const z1 = p.x * sinY + p.z * cosY;
-        // Rotate around X
-        const y2 = p.y * cosX - z1 * sinX;
-        const z2 = p.y * sinX + z1 * cosX;
+          const perspective = 2.6 / (2.6 - z2 * 0.85);
+          const sx = cx + x1 * radius * perspective;
+          const sy = cy + y2 * radius * perspective;
+          const depth = (z2 + 1) * 0.5; // 0 (back) .. 1 (front)
 
-        const perspective = 2.6 / (2.6 - z2 * 0.85);
-        const sx = cx + x1 * radius * perspective;
-        const sy = cy + y2 * radius * perspective;
-        const depth = (z2 + 1) * 0.5; // 0 (back) .. 1 (front)
+          return { sx, sy, z: z2, depth, perspective };
+        });
 
-        return { sx, sy, z: z2, depth, perspective };
-      });
+        // Update SVG edges
+        for (let eIdx = 0; eIdx < EDGES.length; eIdx++) {
+          const [i, j] = EDGES[eIdx];
+          const line = lineRefs.current[eIdx];
+          if (!line) continue;
 
-      // Update SVG edges
-      for (let eIdx = 0; eIdx < EDGES.length; eIdx++) {
-        const [i, j] = EDGES[eIdx];
-        const line = lineRefs.current[eIdx];
-        if (!line) continue;
+          const a = projected[i];
+          const b = projected[j];
+          const avgDepth = (a.depth + b.depth) * 0.5;
+          const isHighlighted =
+            i === activeIdxRef.current || j === activeIdxRef.current;
 
-        const a = projected[i];
-        const b = projected[j];
-        const avgDepth = (a.depth + b.depth) * 0.5;
-        const isHighlighted =
-          i === activeIdxRef.current || j === activeIdxRef.current;
+          line.setAttribute('x1', a.sx.toFixed(1));
+          line.setAttribute('y1', a.sy.toFixed(1));
+          line.setAttribute('x2', b.sx.toFixed(1));
+          line.setAttribute('y2', b.sy.toFixed(1));
 
-        line.setAttribute('x1', a.sx.toFixed(1));
-        line.setAttribute('y1', a.sy.toFixed(1));
-        line.setAttribute('x2', b.sx.toFixed(1));
-        line.setAttribute('y2', b.sy.toFixed(1));
+          if (isHighlighted) {
+            line.setAttribute('stroke', 'rgba(155, 92, 255, 0.72)');
+            line.setAttribute('stroke-width', '1.6');
+          } else {
+            const alpha = 0.04 + avgDepth * 0.14;
+            line.setAttribute('stroke', `rgba(17, 17, 17, ${alpha.toFixed(3)})`);
+            line.setAttribute('stroke-width', '1');
+          }
+        }
 
-        if (isHighlighted) {
-          line.setAttribute('stroke', 'rgba(155,92,255, 0.72)');
-          line.setAttribute('stroke-width', '1.6');
-        } else {
-          const alpha = 0.04 + avgDepth * 0.14;
-          line.setAttribute('stroke', `rgba(17, 17, 17, ${alpha.toFixed(3)})`);
-          line.setAttribute('stroke-width', '1');
+        // Update 3D node transforms
+        for (let i = 0; i < projected.length; i++) {
+          const el = nodeRefs.current[i];
+          if (!el) continue;
+
+          const p = projected[i];
+          const isSelected = i === activeIdxRef.current;
+
+          const scale = (0.64 + p.depth * 0.44) * (isSelected ? 1.16 : 1);
+          const opacity = 0.28 + p.depth * 0.72;
+
+          el.style.transform = `translate3d(${p.sx.toFixed(1)}px, ${p.sy.toFixed(
+            1
+          )}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+          el.style.opacity = opacity.toFixed(3);
+          el.style.zIndex = String(Math.round(p.depth * 100) + (isSelected ? 50 : 0));
         }
       }
 
-      // Update 3D node transforms
-      for (let i = 0; i < projected.length; i++) {
-        const el = nodeRefs.current[i];
-        if (!el) continue;
-
-        const p = projected[i];
-        const isSelected = i === activeIdxRef.current;
-
-        const scale = (0.64 + p.depth * 0.44) * (isSelected ? 1.16 : 1);
-        const opacity = 0.28 + p.depth * 0.72;
-
-        el.style.transform = `translate3d(${p.sx.toFixed(1)}px, ${p.sy.toFixed(
-          1
-        )}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
-        el.style.opacity = opacity.toFixed(3);
-        el.style.zIndex = String(Math.round(p.depth * 100) + (isSelected ? 50 : 0));
-      }
-    };
-
-    renderFrame();
-    if (!isVisible) return;
-
-    const tick = () => {
-      renderFrame();
       rafId = requestAnimationFrame(tick);
     };
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [isVisible, reduceMotion]);
+  }, []);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     dragRef.current = {
@@ -364,7 +344,7 @@ export default function AboutSection() {
           viewport={{ once: true }}
           className="lg:col-span-6 flex flex-col justify-center text-center lg:text-left"
         >
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.05em] leading-[1.03] mb-6 text-[#18181b]">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.05em] leading-[1.03] mb-6 text-[#111111]">
             About
             <br className="hidden lg:block" />
             <span className="text-[#9b5cff] lg:block ml-2 lg:ml-0">
@@ -385,7 +365,7 @@ export default function AboutSection() {
           <div className="grid grid-cols-3 gap-4 sm:gap-6 pt-5 border-t border-black/10 max-w-lg mx-auto lg:mx-0 text-left">
             {SIMPLE_PILLARS.map((item) => (
               <div key={item.title}>
-                <h3 className="text-sm font-bold text-[#18181b] mb-1">
+                <h3 className="text-sm font-bold text-[#111111] mb-1">
                   {item.title}
                 </h3>
                 <p className="text-[11px] sm:text-xs text-[#666666] leading-relaxed">
@@ -485,7 +465,7 @@ export default function AboutSection() {
                     className="w-4 h-4 object-contain shrink-0"
                   />
                   <div className="text-xs text-[#52525b] leading-snug">
-                    <strong className="text-[#18181b] font-semibold">
+                    <strong className="text-[#111111] font-semibold">
                       {hoveredService.name}:
                     </strong>{' '}
                     {hoveredService.role}
