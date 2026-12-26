@@ -13,15 +13,21 @@ export default function LandingPage({ introDone = true }: { introDone?: boolean 
   // True only when mounted while the preloader was active (initial load on "/")
   const [hadPreloader] = useState(() => !introDone);
 
-  // 🔥 Lock scroll position to top and clear anchors on refresh
+  // Support navigating from sub-pages to /#section, while keeping fresh reloads at top
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
     }
     if (window.location.hash) {
-      window.history.replaceState(null, '', window.location.pathname);
+      const target = document.querySelector(window.location.hash);
+      if (target) {
+        requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: 'smooth' });
+        });
+      }
+    } else {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 
     return () => {
       if ('scrollRestoration' in window.history) {

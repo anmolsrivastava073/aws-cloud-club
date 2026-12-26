@@ -18,7 +18,7 @@ export default function EventsSection() {
       >
         {/* Subtle theme ambient glows */}
         <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[38rem] h-[20rem] bg-[#9b5cff]/[0.07] rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 right-0 w-72 h-72 bg-[#c084fc]/[0.06] rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 right-0 w-72 h-72 bg-[#b784ff]/[0.06] rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative max-w-6xl mx-auto px-4">
           {/* Editorial Header */}
@@ -29,7 +29,7 @@ export default function EventsSection() {
             transition={{ duration: 0.45 }}
             className="mb-10 sm:mb-12 text-center"
           >
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.05em] leading-none mb-3 text-[#111111]">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.05em] leading-none mb-3 text-[#18181b]">
               Our <span className="text-[#9b5cff]">Events</span>
             </h2>
             <p className="text-[#5f5f5f] text-xs sm:text-sm md:text-base max-w-2xl mx-auto">
@@ -44,7 +44,7 @@ export default function EventsSection() {
                 key={event.id}
                 event={event}
                 index={index}
-                interactive={false}
+                interactive={true}
               />
             ))}
           </div>
@@ -64,7 +64,7 @@ export default function EventsSection() {
               className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#18181b] text-white hover:!text-white text-sm font-semibold tracking-[-0.01em] rounded-none border border-[#18181b] shadow-[0_10px_30px_rgba(24,24,27,0.14)] hover:shadow-[0_14px_36px_rgba(155,92,255,0.3)] hover:border-[#7c3aed] transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 overflow-hidden"
             >
               {/* Purple wipe fill on hover */}
-              <span className="absolute inset-0 bg-gradient-to-r from-[#9b5cff] via-[#8b5cf6] to-[#7c3aed] translate-x-[-101%] group-hover:translate-x-0 transition-transform duration-300 ease-out" />
+              <span className="absolute inset-0 bg-gradient-to-r from-[#9b5cff] via-[#7c3aed] to-[#7c3aed] translate-x-[-101%] group-hover:translate-x-0 transition-transform duration-300 ease-out" />
               <span className="relative z-10">See All Events</span>
               <ArrowRight className="relative z-10 w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>

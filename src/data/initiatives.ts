@@ -1,5 +1,7 @@
-export const COMMUNITY_LINK =
-  'https://chat.whatsapp.com/KcBmAKG9rBI3jwkBWC11kE?s=cl&p=a&iam=2';
+import { SITE_CONFIG } from './config';
+
+export { SITE_CONFIG };
+export const COMMUNITY_LINK = SITE_CONFIG.links.whatsapp;
 
 export interface DeckCard {
   id: string;

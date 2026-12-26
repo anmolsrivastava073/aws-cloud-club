@@ -1,6 +1,6 @@
 /**
 - Static version of the AWS SBG chip logo (9 x 9 pixel grid).
-- Shares its geometry and viewBox with LaserLogoBuild, so the preloader's
+- Shares its geometry and viewBox with Preloader, so the preloader's
 - finished logo and the hero logo line up exactly.
  */
 
@@ -17,7 +17,7 @@ export const CHIP_ROWS: number[][] = [
   [2, 4, 6],
 ];
 
-export const CHIP_GRID = 9;
+const CHIP_GRID = 9;
 export const CHIP_CELL = 10; // viewBox units per pixel
 export const CHIP_SIZE = CHIP_GRID * CHIP_CELL;
 export const CHIP_PURPLE = '#9b3cff';

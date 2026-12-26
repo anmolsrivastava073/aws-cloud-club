@@ -19,11 +19,11 @@ export default function EventsPage() {
       {/* HEADER BAND */}
       <header className="relative border-b border-black/10 bg-white/70 backdrop-blur-[2px] pt-24 sm:pt-32 pb-12 sm:pb-16 overflow-hidden">
         {/* Top gradient hairline */}
-        <div className="absolute top-16 left-0 right-0 h-[2px] bg-gradient-to-r from-[#9b5cff] via-[#c084fc] to-transparent pointer-events-none" />
+        <div className="absolute top-16 left-0 right-0 h-[2px] bg-gradient-to-r from-[#9b5cff] via-[#b784ff] to-transparent pointer-events-none" />
 
         {/* Ambient theme glows */}
         <div className="absolute -top-24 -right-24 w-96 h-96 bg-[#9b5cff]/[0.1] rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-28 left-1/4 w-72 h-72 bg-[#c084fc]/[0.08] rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-28 left-1/4 w-72 h-72 bg-[#b784ff]/[0.08] rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative max-w-6xl mx-auto px-4">
           <motion.div
@@ -47,7 +47,7 @@ export default function EventsPage() {
             transition={{ duration: 0.45, delay: 0.05 }}
             className="text-center"
           >
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.05em] leading-none mb-3 text-[#111111]">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.05em] leading-none mb-3 text-[#18181b]">
               Our <span className="text-[#9b5cff]">Events</span>
             </h1>
             <p className="text-[#5f5f5f] text-xs sm:text-sm md:text-base max-w-2xl mx-auto">
