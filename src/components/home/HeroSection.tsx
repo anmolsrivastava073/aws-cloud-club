@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
+import { Link } from 'react-router-dom';
 import HeroAmbientGlow from '../brand/HeroAmbientGlow';
 import ChipLogo from '../brand/ChipLogo';
 
@@ -27,11 +28,11 @@ export default function HeroSection({ introDone, hadPreloader }: { introDone: bo
           </motion.div>
 
           <motion.div
-            initial={hadPreloader ? { opacity: 0, y: 15 } : { opacity: 1, y: 0 }}
+            initial={hadPreloader ? { opacity: 0, y: 12 } : { opacity: 1, y: 0 }}
             animate={{ opacity: 1, y: 0 }}
             transition={
               hadPreloader
-                ? { duration: 0.7, delay: 2.1, ease: [0.16, 1, 0.3, 1] }
+                ? { duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }
                 : { duration: 0 }
             }
             className="relative flex flex-col items-center justify-center w-full"
@@ -40,7 +41,7 @@ export default function HeroSection({ introDone, hadPreloader }: { introDone: bo
               {['AWS', 'STUDENT', 'BUILDER', 'GROUP'].map((word, wIdx) => (
                 <span key={wIdx} className="inline-block whitespace-nowrap transition-transform duration-200 hover:-translate-y-0.5">
                   {word.split('').map((char, cIdx) => (
-                    <span key={cIdx} className="inline-block font-bold text-[#111111] hover:text-[#9b5cff] transition-colors duration-150">
+                    <span key={cIdx} className="inline-block font-bold text-[#18181b] hover:text-[#9b5cff] transition-colors duration-150">
                       {char}
                     </span>
                   ))}
@@ -78,20 +79,22 @@ export default function HeroSection({ introDone, hadPreloader }: { introDone: bo
               </p>
               
               <div className="flex flex-col sm:flex-row w-full sm:w-auto justify-center gap-3 sm:gap-4 px-2 sm:px-0">
-                <a
-                  href="#events"
-                  className="group relative overflow-hidden w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#111111] text-white font-bold text-sm shadow-md transition-all duration-300 hover:shadow-[0_8px_30px_rgba(155,92,255,0.3)] hover:-translate-y-0.5 active:scale-[0.98] flex items-center justify-center gap-2.5"
+                <Link
+                  to="/#events"
+                  onClick={() => document.querySelector('#events')?.scrollIntoView({ behavior: 'smooth' })}
+                  className="group relative overflow-hidden w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#18181b] text-white font-bold text-sm shadow-md transition-all duration-300 hover:shadow-[0_8px_30px_rgba(155,92,255,0.3)] hover:-translate-y-0.5 active:scale-[0.98] flex items-center justify-center gap-2.5"
                 >
                   <div className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/15 to-transparent -skew-x-25 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-1000 ease-in-out" />
                   <span>Explore Events</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 text-[#b784ff]" />
-                </a>
-                <a
-                  href="#about"
-                  className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white/80 hover:bg-white text-[#111111] font-semibold text-sm border border-black/10 hover:border-[#9b5cff]/50 shadow-sm transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] flex items-center justify-center backdrop-blur-sm"
+                </Link>
+                <Link
+                  to="/#about"
+                  onClick={() => document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' })}
+                  className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white/80 hover:bg-white text-[#18181b] font-semibold text-sm border border-black/10 hover:border-[#9b5cff]/50 shadow-sm transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] flex items-center justify-center backdrop-blur-sm"
                 >
                   Learn More
-                </a>
+                </Link>
               </div>
             </div>
             

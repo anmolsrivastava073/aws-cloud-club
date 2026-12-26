@@ -93,5 +93,3 @@ export const TEAM_SESSIONS: TeamSession[] = [
     members: MEMBERS_2025_26,
   },
 ];
-
-export const MEMBERS: Member[] = TEAM_SESSIONS[0].members;

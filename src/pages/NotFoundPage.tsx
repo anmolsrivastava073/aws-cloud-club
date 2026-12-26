@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, useAnimate, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { ArrowLeft, ArrowUpRight, Home } from 'lucide-react';
+import { SITE_CONFIG } from '../data';
 
 const CLOUD_PATH =
   'M124.625519,366.367706 C90.049614,323.323853 113.159302,258.476105 166.787689,247.171188 C174.381729,245.570358 174.381714,245.570358 175.179276,237.827911 C178.830551,202.382675 220.192154,182.180435 250.478439,201.059662 C252.854919,202.541046 255.165329,204.128433 257.736664,205.817825 C259.788757,201.881851 261.597931,198.172379 263.615417,194.579865 C280.509094,164.497345 306.033051,146.140198 339.944366,140.475937 C393.607391,131.512527 444.557404,165.049271 458.904541,216.262772 C461.129272,224.204178 461.859100,232.595398 462.866608,240.829208 C463.198792,243.543945 464.048950,244.879776 466.546234,245.921234 C494.206421,257.456512 511.231476,277.907837 516.430725,307.453430 C520.763489,332.075317 513.782776,353.913086 497.962860,373.050385 C497.294617,373.858734 496.239563,374.347382 494.525024,374.318390 C495.113800,373.331757 495.578766,372.240906 496.309082,371.373444 C531.494324,329.583557 515.994202,268.086517 465.081451,247.862701 C461.944519,246.616653 460.886200,244.909805 460.723694,241.617249 C459.387543,214.544754 449.447723,191.098404 430.281799,171.839783 C378.627167,119.935379 289.817474,137.135651 261.209564,204.502716 C260.577057,205.992172 259.898468,207.462021 258.940887,209.617386 C257.030487,208.314316 255.549530,207.395630 254.166702,206.347473 C227.581207,186.196732 190.805511,197.117828 179.823349,228.597870 C178.308716,232.939499 177.317780,237.715057 177.358414,242.278381 C177.400314,246.983566 175.345520,248.196182 171.390976,248.792679 C157.149292,250.940765 144.719086,257.037476 134.166183,266.787872 C120.255821,279.640381 112.350319,295.447876 110.776390,314.464691 C107.809517,350.311707 129.849503,374.561401 154.477051,386.554077 C173.295471,395.717957 193.005753,401.246185 213.978790,402.049530 C214.893066,402.084564 215.795242,402.436096 217.466431,402.811798 C216.400726,403.614441 215.949707,404.248718 215.528259,404.229614 C182.613403,402.739777 152.613174,393.671204 128.125992,370.406128 C126.925354,369.265442 125.930725,367.907867 124.625519,366.367706 Z';
@@ -102,7 +103,7 @@ function FallingCloud404({ reduceMotion }: { reduceMotion: boolean }) {
             style={{ originX: 0.5, originY: 1 }}
           >
             <svg viewBox="90 120 450 310" className="block h-[0.8em] w-auto overflow-visible" fill="none">
-              <path d={CLOUD_PATH} stroke="#111111" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+              <path d={CLOUD_PATH} stroke="#18181b" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
               <motion.g
                 initial={false}
                 animate={{ scaleY: frowning ? -1 : 1 }}
@@ -129,9 +130,9 @@ const NEXT_LINKS = [
   {
     title: 'Meetup',
     sub: 'RSVP for upcoming sessions',
-    href: 'https://www.meetup.com/aws-cloud-club-at-manipal-university-jaipur/',
+    href: SITE_CONFIG.links.meetup,
   },
-  { title: 'Instagram', sub: 'Stories from campus', href: 'https://www.instagram.com/awssbg_muj/' },
+  { title: 'Instagram', sub: 'Stories from campus', href: SITE_CONFIG.links.instagram },
 ];
 
 export default function NotFoundPage() {
@@ -184,12 +185,12 @@ export default function NotFoundPage() {
   };
 
   return (
-    <main className="min-h-[100dvh] pt-20 sm:pt-16 bg-[#f5f3ef] text-[#111111] aws-grid-bg overflow-x-hidden flex flex-col">
+    <main className="min-h-[100dvh] pt-20 sm:pt-16 bg-[#f5f3ef] text-[#18181b] aws-grid-bg overflow-x-hidden flex flex-col">
       <div className="flex-1 w-full max-w-6xl mx-auto px-5 sm:px-6 py-6 sm:py-8 flex flex-col justify-center">
         <div className="grid items-center gap-6 lg:gap-8 lg:grid-cols-2">
           {/* Stage: the digits stand on a solid floor. First in the DOM so it leads on phones. */}
           <div className="lg:order-2 w-full max-w-sm sm:max-w-md lg:max-w-none mx-auto">
-            <div className="border-b-[3px] border-[#111111] pb-1">
+            <div className="border-b-[3px] border-[#18181b] pb-1">
               <FallingCloud404 reduceMotion={reduceMotion} />
             </div>
             <p className="mt-2 flex justify-between gap-4 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#5f5f5f]">
@@ -205,13 +206,13 @@ export default function NotFoundPage() {
               isn&apos;t in <span className="text-[#9b5cff]">our cloud.</span>
             </h1>
             <p className="mt-4 text-sm sm:text-base text-[#5f5f5f] leading-relaxed max-w-md mx-auto lg:mx-0">
-              Nothing lives at <span className="font-mono text-[#111111] break-all">{pathname}</span>. It may have
+              Nothing lives at <span className="font-mono text-[#18181b] break-all">{pathname}</span>. It may have
               moved, or the link is mistyped.
             </p>
             <div className="mt-6 flex flex-col sm:flex-row justify-center lg:justify-start gap-3">
               <Link
                 to="/"
-                className="w-full sm:w-auto px-7 py-3 rounded-xl bg-[#111111] hover:bg-[#9b5cff] text-white hover:!text-white font-bold text-sm flex items-center justify-center gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
+                className="w-full sm:w-auto px-7 py-3 rounded-xl bg-[#18181b] hover:bg-[#9b5cff] text-white hover:!text-white font-bold text-sm flex items-center justify-center gap-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
               >
                 <Home className="w-4 h-4 shrink-0" />
                 Back to home
@@ -219,7 +220,7 @@ export default function NotFoundPage() {
               <button
                 type="button"
                 onClick={handleGoBack}
-                className="w-full sm:w-auto px-7 py-3 rounded-xl border-2 border-[#111111] font-bold text-sm flex items-center justify-center gap-2 hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
+                className="w-full sm:w-auto px-7 py-3 rounded-xl border-2 border-[#18181b] font-bold text-sm flex items-center justify-center gap-2 hover:bg-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
               >
                 <ArrowLeft className="w-4 h-4 shrink-0" />
                 Go back

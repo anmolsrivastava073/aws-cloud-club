@@ -14,7 +14,7 @@ export default function HeroAmbientGlow() {
           repeat: Infinity,
           ease: 'easeInOut',
         }}
-        className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[480px] rounded-full bg-gradient-to-tr from-[#9b5cff] via-[#c084fc] to-[#fde68a] blur-[140px]"
+        className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[480px] rounded-full bg-gradient-to-tr from-[#9b5cff] via-[#b784ff] to-[#fde68a] blur-[140px]"
       />
 
       {/* 2. Soft lavender bloom on the left flank */}
@@ -29,7 +29,7 @@ export default function HeroAmbientGlow() {
           repeat: Infinity,
           ease: 'easeInOut',
         }}
-        className="absolute top-1/3 left-[28%] -translate-x-1/2 -translate-y-1/2 w-[420px] h-[360px] rounded-full bg-gradient-to-br from-[#c084fc] via-[#e9d5ff] to-transparent blur-[120px]"
+        className="absolute top-1/3 left-[28%] -translate-x-1/2 -translate-y-1/2 w-[420px] h-[360px] rounded-full bg-gradient-to-br from-[#b784ff] via-[#e9d5ff] to-transparent blur-[120px]"
       />
 
       {/* 3. Subtle warm golden accent bloom on the right flank */}

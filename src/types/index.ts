@@ -24,15 +24,6 @@ export interface Event {
   };
 }
 
-export interface Registration {
-  name: string;
-  reg_id: string;
-  email: string;
-  branch_section: string;
-  missed_classes: string;
-  faculty_names: string;
-}
-
 export interface Member {
   id: string;
   name: string;

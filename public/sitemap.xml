@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
   <url>
-    <loc>https://awscloudclubmuj.vercel.app/</loc>
+    <loc>https://awssbgmuj.vercel.app/</loc>
   </url>
-
+  <url>
+    <loc>https://awssbgmuj.vercel.app/events</loc>
+  </url>
+  <url>
+    <loc>https://awssbgmuj.vercel.app/events/event3</loc>
+  </url>
+  <url>
+    <loc>https://awssbgmuj.vercel.app/events/event2</loc>
+  </url>
+  <url>
+    <loc>https://awssbgmuj.vercel.app/events/event1</loc>
+  </url>
 </urlset>

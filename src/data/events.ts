@@ -7,7 +7,7 @@ export const EVENTS: Event[] = [
     date: 'October 26, 2026',
     time: '12:30 PM - 2:30 PM',
     venue: 'Hybrid Mode (LHC, MUJ & MS Teams)',
-    banner: 'images/cloudquest.jpg',
+    banner: '/images/cloudquest.jpg',
     shortDescription: 'Join the AWS Student Builder Group at Manipal University Jaipur for CLOUD QUEST: Exploring Cloud Technologies. Led by former AWS Senior Solutions Architect Mr. Chetan Agrawal, this hybrid session offers a deep dive into real-world cloud applications, essential industry skills, and placement insights. Open to students of all academic years!',
     fullDescription: `The AWS Student Builder Group at Manipal University Jaipur proudly presents CLOUD QUEST: Exploring Cloud Technologies, an interactive hybrid session designed to bridge the gap between foundational concepts and industry expectations in the cloud computing space. Whether you are just starting your tech journey or looking to sharpen your placement strategy, this event provides direct access to expert knowledge. We are thrilled to host Mr. Chetan Agrawal, an AWS Educator, Cloud Consultant, and former Senior Solutions Architect at AWS, who will share his extensive industry experience and roadmap for success. Attendees will explore real-world cloud applications to understand how global businesses leverage cloud technologies to scale and innovate, gain actionable career and placement insights to navigate the current job market, discover industry-relevant skills and learning paths that employers look for, and participate in an interactive Q&A session with a seasoned AWS veteran.`,
     meetupLink: 'https://www.meetup.com/aws-sbg-at-manipal-university-jaipur/events/317086295/rsvp/',
@@ -21,7 +21,7 @@ export const EVENTS: Event[] = [
       },
     ],
     recap: {
-      title: 'Test recap',
+      title: 'Session Recap: Cloud Quest',
       paragraphs: [
         'The recent "Cloud Quest" event proved to be an invaluable experience for students eager to navigate the ever-evolving world of cloud computing. Led by industry veteran Mr. Chetan Agrawal, the session provided a highly interactive platform where attendees could openly ask burning questions and clear their lingering doubts. Through dedicated Q&A segments and expert guidance, students gained much-needed clarity on complex cloud concepts and received direct, actionable insights on how to align their foundational knowledge with current industry expectations.',
         'Beyond just answering questions, the event broke down exactly how the cloud works behind the scenes. The session demystified the transition from traditional on-premise servers to elastic, on-demand cloud infrastructure. Participants learned the core mechanics of virtualized compute power, scalable storage, and secure networking, giving them a solid, practical understanding of how data and applications are seamlessly hosted, routed, and managed across distributed global data centers.',
@@ -40,7 +40,7 @@ export const EVENTS: Event[] = [
     date: 'April 1, 2026',
     time: '10:30 AM - 12:30 PM',
     venue: 'LHC 103',
-    banner: 'images/localhost.jpg',
+    banner: '/images/localhost.jpg',
     shortDescription: 'A hands-on AWS Student Builder Group workshop where participants build a backend application using Python and Flask while understanding real-world development workflows.',
     fullDescription: 'The "Localhost to Cloud Host: Build & Deploy" workshop is a hands-on session organized by the AWS Student Builder Group at Manipal University Jaipur. The workshop aims to provide participants with a practical understanding of how backend applications are developed and structured using modern technologies. During the session, participants will build a backend application using Python and Flask, gaining insight into how applications are designed, managed, and prepared for deployment. The focus is on understanding the development workflow and the key components involved in taking an application beyond the local environment. This workshop is conducted in a hybrid mode, allowing participants to join both offline and online, ensuring accessibility to a wider audience. The session will be led by Shubham Londhe, who will guide participants through the process with a focus on clarity and practical learning.',
     meetupLink: 'https://www.meetup.com/aws-cloud-club-at-manipal-university-jaipur/events/313966432/',
@@ -73,7 +73,7 @@ export const EVENTS: Event[] = [
     date: 'March 12, 2026',
     time: '10:30 AM - 12:30 PM',
     venue: 'LHC 103',
-    banner: 'images/inauguration.jpg',
+    banner: '/images/inauguration.jpg',
     shortDescription: 'We are excited to share that the AWS Student Builder Group at Manipal University Jaipur has been officially launched...',
     fullDescription: 'The AWS Student Builder Group MUJ was officially launched with an inspiring inaugural event, marking the beginning of a dynamic cloud-focused student community at Manipal University Jaipur. The event brought together enthusiastic students eager to explore cloud computing, AWS technologies, and future career opportunities in this domain. The session was graced by esteemed speakers Mr. Pawan Sharma and Mr. Somil Jain, who shared valuable insights into the world of cloud, industry trends, and practical career guidance. Their experiences and perspectives provided students with a clear understanding of real-world applications of AWS and the growing importance of cloud technologies. The event set a strong foundation for innovation, collaboration, and learning, encouraging students to actively engage, build projects, and grow within the AWS ecosystem.',
     meetupLink: '',
@@ -97,7 +97,7 @@ export const EVENTS: Event[] = [
       paragraphs: [
         'We are excited to share that the AWS Student Builder Group MUJ has been officially launched at Manipal University Jaipur.',
         'A special thank you to our esteemed speakers, Mr. Pawan Sharma and Mr. Somil Jain, for sharing their valuable insights and experiences.',
-        'We would also like to extend our sincere gratitude to our Faculty Coordinator, Ms. Vaishali Chauhan, for helping the club function so seamlessly',
+        'We would also like to extend our sincere gratitude to our Faculty Coordinator, Dr. Vaishali Chauhan, for helping the club function so seamlessly.',
       ],
       photos: [
         '/images/aws-launch-event.jpeg',
