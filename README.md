@@ -77,7 +77,7 @@ A responsive grid of Faculty Coordinators with hover-to-reveal contact details.
 ```text
 src/
 ├── main.tsx                  # Mounts the app
-├── App.tsx                   # Routes: /, /event/:id and the 404 page
+├── App.tsx                   # Routes: /, /events, /events/event:id and the 404 page
 ├── styles/
 │   └── global.css            # Tailwind theme, fonts and shared classes
 ├── data/                     # 🛑 THE DATA HUB: edit these to change content
@@ -91,12 +91,13 @@ src/
 │   └── index.ts              # Event, Member, Faculty and Speaker shapes
 ├── pages/                    # One file per route
 │   ├── LandingPage.tsx       # Composes the homepage sections, in order
-│   ├── EventDetailsPage.tsx
+│   ├── EventsPage.tsx        # All listed events (/events)
+│   ├── EventDetailsPage.tsx  # Single event details & recap (/events/event:id)
 │   └── NotFoundPage.tsx
 └── components/
     ├── layout/               # Navbar, Footer, Preloader (on every page)
     ├── home/                 # Homepage sections, one component each
-    ├── events/               # EventCard
+    ├── events/               # EventCard (preview on home, interactive on /events)
     └── brand/                # Logo and visual components
 
 public/                       # Static assets exposed to the browser
@@ -116,7 +117,7 @@ Edit the file in `src/data/` that owns the list, and keep the object shape defin
 
 | To do this | Edit | What to change |
 | :--- | :--- | :--- |
-| 📅 Add an event | `src/data/events.ts` | Append an object to `EVENTS` |
+| 📅 Add an event | `src/data/events.ts` | Append an object to `EVENTS` (home shows 3 latest; `/events` lists all) |
 | 👥 Update members | `src/data/team.ts` | Edit the session arrays |
 | 🎓 Update faculty | `src/data/faculty.ts` | Edit `FACULTY` |
 | 🃏 Update initiatives | `src/data/initiatives.ts` | Edit `DECK_CARDS` |
