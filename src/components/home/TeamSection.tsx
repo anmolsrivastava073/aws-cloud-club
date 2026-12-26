@@ -337,7 +337,7 @@ export default function TeamSection() {
                 <div className="mb-14 sm:mb-20">
                   <div className="text-center mb-8 sm:mb-10">
                     <h3 className="text-xl sm:text-3xl font-bold tracking-tight text-[#111111]">
-                      Executives
+                      Leads & Co-Leads
                     </h3>
                   </div>
                   {teamLeads.length > 0 && (
