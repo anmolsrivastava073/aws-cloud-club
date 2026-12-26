@@ -1,9 +1,8 @@
 import { useParams, Link } from 'react-router-dom';
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Calendar, MapPin, Clock, ArrowLeft, Lock, ExternalLink, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { EVENTS } from '../data';
-import { getEventStatus } from '../components/events/EventCard';
 
 export default function EventDetailsPage() {
   const { eventId } = useParams();
@@ -11,29 +10,30 @@ export default function EventDetailsPage() {
 
   // State for the image lightbox
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  const expired = event ? getEventStatus(event.date) === 'past' : false;
+  const isEventExpired = (eventDate: string) => {
+    const today = new Date();
+    const eventD = new Date(eventDate);
+    today.setHours(0, 0, 0, 0);
+    eventD.setHours(0, 0, 0, 0);
+    return eventD < today;
+  };
+
+  const expired = event ? isEventExpired(event.date) : false;
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [eventId]);
 
-  // Lock body scroll and handle Escape when lightbox is open
+  // Lock body scroll when lightbox is open
   useEffect(() => {
-    if (!selectedPhoto) return;
-    const previousFocus = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedPhoto(null);
-    };
-    document.body.style.overflow = 'hidden';
-    document.addEventListener('keydown', handleKey);
-    closeButtonRef.current?.focus();
+    if (selectedPhoto) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
     return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', handleKey);
-      previousFocus?.focus();
+      document.body.style.overflow = '';
     };
   }, [selectedPhoto]);
 
@@ -61,7 +61,7 @@ export default function EventDetailsPage() {
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
             <Link
               to="/events"
-              className="inline-flex items-center gap-1.5 sm:gap-2 text-[#666666] hover:text-[#9b5cff] transition-colors mb-6 sm:mb-10 text-xs sm:text-sm font-semibold"
+              className="inline-flex items-center gap-1.5 sm:gap-2 text-[#666666] hover:text-[#9B5CFF] transition-colors mb-6 sm:mb-10 text-xs sm:text-sm font-semibold"
             >
               <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               Back to Events
@@ -84,15 +84,15 @@ export default function EventDetailsPage() {
               {/* META LABELS */}
               <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4 text-[#666666] text-xs sm:text-sm p-4 sm:p-5 bg-white rounded-2xl border border-black/10 shadow-sm">
                 <div className="flex items-center gap-2.5 sm:gap-3 font-medium sm:pr-4 sm:border-r border-black/10">
-                  <div className="p-1.5 sm:p-2 bg-[#9b5cff]/10 rounded-lg shrink-0"><Calendar className="w-4 h-4 text-[#9b5cff]" /></div>
+                  <div className="p-1.5 sm:p-2 bg-[#9B5CFF]/10 rounded-lg shrink-0"><Calendar className="w-4 h-4 text-[#9B5CFF]" /></div>
                   <span className="truncate">{event.date}</span>
                 </div>
                 <div className="flex items-center gap-2.5 sm:gap-3 font-medium sm:pr-4 sm:border-r border-black/10">
-                  <div className="p-1.5 sm:p-2 bg-[#9b5cff]/10 rounded-lg shrink-0"><Clock className="w-4 h-4 text-[#9b5cff]" /></div>
+                  <div className="p-1.5 sm:p-2 bg-[#9B5CFF]/10 rounded-lg shrink-0"><Clock className="w-4 h-4 text-[#9B5CFF]" /></div>
                   <span className="truncate">{event.time}</span>
                 </div>
                 <div className="flex items-center gap-2.5 sm:gap-3 font-medium">
-                  <div className="p-1.5 sm:p-2 bg-[#9b5cff]/10 rounded-lg shrink-0"><MapPin className="w-4 h-4 text-[#9b5cff]" /></div>
+                  <div className="p-1.5 sm:p-2 bg-[#9B5CFF]/10 rounded-lg shrink-0"><MapPin className="w-4 h-4 text-[#9B5CFF]" /></div>
                   <span className="truncate">{event.venue}</span>
                 </div>
               </div>
@@ -117,7 +117,7 @@ export default function EventDetailsPage() {
                         <img src={speaker.image} alt={speaker.name} className="w-12 h-12 sm:w-16 sm:h-16 rounded-full object-cover border border-black/10 shrink-0" />
                         <div className="min-w-0">
                           <h4 className="font-bold text-sm sm:text-lg text-[#18181b] truncate">{speaker.name}</h4>
-                          <p className="text-[11px] sm:text-sm text-[#7c3aed] font-semibold truncate">{speaker.designation}</p>
+                          <p className="text-[11px] sm:text-sm text-[#7C3AED] font-semibold truncate">{speaker.designation}</p>
                         </div>
                       </div>
                     ))}
@@ -159,9 +159,9 @@ export default function EventDetailsPage() {
               animate={{ opacity: 1, x: 0 }} 
               className="space-y-6 order-first lg:order-last mb-4 lg:mb-0"
             >
-              <div className="bg-white border sm:border-2 border-[#9b5cff]/20 sm:border-[#9b5cff]/30 rounded-2xl p-5 sm:p-7 lg:sticky lg:top-24 shadow-md sm:shadow-[0_12px_40px_rgba(155,92,255,0.08)] relative overflow-hidden">
+              <div className="bg-white border sm:border-2 border-[#9B5CFF]/20 sm:border-[#9B5CFF]/30 rounded-2xl p-5 sm:p-7 lg:sticky lg:top-24 shadow-md sm:shadow-[0_12px_40px_rgba(155,92,255,0.08)] relative overflow-hidden">
                 
-                <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#9b5cff]/10 rounded-full blur-2xl pointer-events-none" />
+                <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#9B5CFF]/10 rounded-full blur-2xl pointer-events-none" />
 
                 {expired ? (
                   <div className="text-center py-5 sm:py-6">
@@ -190,7 +190,7 @@ export default function EventDetailsPage() {
                       href={event.meetupLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="aws-button-primary w-full flex justify-center items-center gap-2 text-xs sm:text-sm py-3.5 sm:py-4 shadow-md shadow-[#9b5cff]/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+                      className="aws-button-primary w-full flex justify-center items-center gap-2 text-xs sm:text-sm py-3.5 sm:py-4 shadow-md shadow-[#9B5CFF]/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
                     >
                       Register on Meetup <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </a>
@@ -210,9 +210,6 @@ export default function EventDetailsPage() {
       <AnimatePresence>
         {selectedPhoto && (
           <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Expanded event recap photo"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -222,10 +219,8 @@ export default function EventDetailsPage() {
           >
             {/* Close Button */}
             <button
-              ref={closeButtonRef}
-              type="button"
               onClick={() => setSelectedPhoto(null)}
-              className="absolute top-4 right-4 sm:top-6 sm:right-6 text-white/70 hover:text-white p-2 rounded-full bg-black/40 hover:bg-black/60 transition-colors z-[1010] cursor-pointer"
+              className="absolute top-4 right-4 sm:top-6 sm:right-6 text-white/70 hover:text-white p-2 rounded-full bg-black/40 hover:bg-black/60 transition-colors z-[1010]"
               aria-label="Close image"
             >
               <X className="w-6 h-6 sm:w-8 sm:h-8" />

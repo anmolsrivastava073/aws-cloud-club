@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://awssbgmuj.vercel.app/sitemap.xml
+Sitemap: https://awscloudclubmuj.vercel.app/sitemap.xml

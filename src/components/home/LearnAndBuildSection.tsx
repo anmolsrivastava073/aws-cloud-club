@@ -22,7 +22,7 @@ const PILE_SKETCHES = [
         <svg viewBox="0 0 48 48" fill="none" className="w-8 h-8 sm:w-9 sm:h-9">
           <motion.path
             d="M14 31h21a6.5 6.5 0 0 0 1.2-12.9A9 9 0 0 0 19 15.2a7.5 7.5 0 0 0-5 15.8Z"
-            stroke="#18181b"
+            stroke="#111111"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -60,7 +60,7 @@ const PILE_SKETCHES = [
   {
     id: 'terminal',
     label: 'Code window sketch',
-    bg: 'bg-[#FFF3E0]',
+    bg: 'bg-[#efe9ff]',
     idle: { x: 0, y: -2, rotate: -3 },
     hover: { x: -10, y: -15, rotate: -6 },
     renderSvg: (reduceMotion: boolean | null, hovered: boolean) => {
@@ -74,7 +74,7 @@ const PILE_SKETCHES = [
             width="34"
             height="28"
             rx="5"
-            stroke="#18181b"
+            stroke="#111111"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -85,7 +85,7 @@ const PILE_SKETCHES = [
           />
           <motion.path
             d="M7 18h34"
-            stroke="#18181b"
+            stroke="#111111"
             strokeWidth="1.75"
             strokeLinecap="round"
             initial={initial}
@@ -94,7 +94,7 @@ const PILE_SKETCHES = [
             transition={drawTransition(0.45, 0.4)}
           />
           <circle cx="13" cy="14" r="1.3" fill="#9b5cff" />
-          <circle cx="17.5" cy="14" r="1.3" fill="#18181b" />
+          <circle cx="17.5" cy="14" r="1.3" fill="#111111" />
           <motion.path
             d="M15 24l4 3.5-4 3.5"
             stroke="#9b5cff"
@@ -108,7 +108,7 @@ const PILE_SKETCHES = [
           />
           <motion.path
             d="M23 31h9"
-            stroke="#18181b"
+            stroke="#111111"
             strokeWidth="2"
             strokeLinecap="round"
             initial={initial}
@@ -133,7 +133,7 @@ const PILE_SKETCHES = [
         <svg viewBox="0 0 48 48" fill="none" className="w-8 h-8 sm:w-9 sm:h-9">
           <motion.path
             d="M24 11a10 10 0 0 0-6.2 17.8c1.1.9 1.7 2.2 1.7 3.6V34h9v-1.6c0-1.4.6-2.7 1.7-3.6A10 10 0 0 0 24 11Z"
-            stroke="#18181b"
+            stroke="#111111"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -180,7 +180,7 @@ const PILE_SKETCHES = [
         <svg viewBox="0 0 48 48" fill="none" className="w-8 h-8 sm:w-9 sm:h-9">
           <motion.path
             d="M24 9c5.5 4.2 8.5 10.6 8.5 17.5L24 31l-8.5-4.5C15.5 19.6 18.5 13.2 24 9Z"
-            stroke="#18181b"
+            stroke="#111111"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -191,7 +191,7 @@ const PILE_SKETCHES = [
           />
           <motion.path
             d="M15.5 26.5l-4.5 5 5.5 1m16-6l4.5 5-5.5 1"
-            stroke="#18181b"
+            stroke="#111111"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -265,7 +265,7 @@ function JoinCommunity() {
         </div>
 
         <div>
-          <h3 className="text-2xl sm:text-3xl font-semibold tracking-[-0.04em] text-[#18181b] leading-tight">
+          <h3 className="text-2xl sm:text-3xl font-semibold tracking-[-0.04em] text-[#111111] leading-tight">
             Join our <span className="text-[#9b5cff]">community</span>
           </h3>
           <p className="mt-1 text-xs sm:text-sm text-[#52525b]">
@@ -283,7 +283,7 @@ function JoinCommunity() {
         whileHover={reduceMotion ? undefined : { scale: 1.04, y: -1 }}
         whileTap={reduceMotion ? undefined : { scale: 0.97 }}
         transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-        className="group relative inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2.5 rounded-full bg-[#18181b] hover:bg-[#9b5cff] px-7 py-4 text-base font-semibold !text-white hover:!text-white shadow-[0_14px_28px_-10px_rgba(17,17,17,0.45)] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
+        className="group relative inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2.5 rounded-full bg-[#111111] hover:bg-[#9b5cff] px-7 py-4 text-base font-semibold !text-white hover:!text-white shadow-[0_14px_28px_-10px_rgba(17,17,17,0.45)] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9b5cff] focus-visible:ring-offset-2"
       >
         <svg
           aria-hidden="true"
@@ -372,12 +372,12 @@ export default function LearnAndBuildSection() {
           viewport={{ once: true }}
           className="text-center mb-10 sm:mb-12"
         >
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.05em] leading-tight sm:leading-none mb-4 text-[#18181b]">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.05em] leading-tight sm:leading-none mb-4 text-[#111111]">
             How We <span className="text-[#9b5cff]">Learn &amp; Build</span>
           </h2>
           <p className="text-[#52525b] text-xs sm:text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
-            From <span className="aws-highlight font-medium text-[#18181b]">campus workshops</span> and{' '}
-            <span className="aws-highlight font-medium text-[#18181b]">hackathons</span> to direct sessions with invited AWS professionals.
+            From <span className="aws-highlight font-medium text-[#111111]">campus workshops</span> and{' '}
+            <span className="aws-highlight font-medium text-[#111111]">hackathons</span> to direct sessions with invited AWS professionals.
           </p>
         </motion.div>
 
@@ -422,8 +422,6 @@ export default function LearnAndBuildSection() {
                 <img
                   src={card.image}
                   alt={card.title}
-                  loading="lazy"
-                  decoding="async"
                   className="absolute inset-0 w-full h-full object-cover"
                 />
 
@@ -441,7 +439,7 @@ export default function LearnAndBuildSection() {
                   <span
                     className={`text-[10px] font-bold tracking-[0.12em] uppercase px-2 py-0.5 rounded-sm ${
                       isCenter
-                        ? 'bg-white text-[#18181b]'
+                        ? 'bg-white text-[#111111]'
                         : 'bg-black/60 text-white/90'
                     }`}
                   >

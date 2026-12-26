@@ -1,3 +1,4 @@
+import React from 'react';
 import { Calendar, MapPin, ArrowUpRight, Clock, Mic } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Event } from '../../types';
@@ -87,10 +88,10 @@ export default function EventCard({
           }`}
         >
           {/* Accent bar that grows on hover */}
-          <div className="absolute top-0 left-0 h-[3px] w-full bg-gradient-to-r from-[#9b5cff] via-[#b784ff] to-[#7c3aed] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 z-30" />
+          <div className="absolute top-0 left-0 h-[3px] w-full bg-gradient-to-r from-[#9b5cff] via-[#c084fc] to-[#7c3aed] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 z-30" />
 
           {/* 1. BANNER */}
-          <div className="relative w-full h-56 flex-shrink-0 bg-gradient-to-br from-[#18181b] to-[#120f1d] overflow-hidden">
+          <div className="relative w-full h-56 flex-shrink-0 bg-gradient-to-br from-[#1e1b2e] to-[#120f1d] overflow-hidden">
             <img
               src={event.banner || '/images/default-banner.jpg'}
               alt={event.title}
@@ -207,7 +208,7 @@ export default function EventCard({
                 className={`inline-flex items-center gap-1.5 text-sm font-bold transition-colors duration-300 ${
                   expired
                     ? 'text-gray-900 group-hover:text-[#9b5cff]'
-                    : 'text-[#9b5cff] group-hover:text-[#7c3aed]'
+                    : 'text-[#9b5cff] group-hover:text-[#8040df]'
                 }`}
               >
                 {expired ? 'View Recap & Photos' : today ? 'Join Today' : 'Register Now'}
