@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { motion } from 'motion/react';
 import EventCard from '../components/events/EventCard';
 import { EVENTS } from '../data';
+import { setPageMeta } from '../lib/seo';
 
 export default function EventsPage() {
   const sortedEvents = [...EVENTS].sort((a, b) => {
@@ -12,6 +13,12 @@ export default function EventsPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    setPageMeta({
+      title: 'Events | AWS Student Builder Group MUJ',
+      description:
+        'Explore AWS workshops, cloud sessions, and past events hosted by the AWS Student Builder Group at Manipal University Jaipur.',
+      path: '/events',
+    });
   }, []);
 
   return (

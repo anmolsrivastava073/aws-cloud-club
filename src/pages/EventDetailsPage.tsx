@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Calendar, MapPin, Clock, ArrowLeft, Lock, ExternalLink, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { EVENTS } from '../data';
+import { setPageMeta } from '../lib/seo';
 
 export default function EventDetailsPage() {
   const { eventId } = useParams();
@@ -23,7 +24,20 @@ export default function EventDetailsPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [eventId]);
+    if (event) {
+      setPageMeta({
+        title: `${event.title} | AWS Student Builder Group MUJ`,
+        description: event.shortDescription,
+        path: `/events/event${event.id}`,
+      });
+    } else {
+      setPageMeta({
+        title: 'Event Not Found | AWS Student Builder Group MUJ',
+        description: 'The requested event could not be found.',
+        path: `/events/${eventId ?? ''}`,
+      });
+    }
+  }, [eventId, event]);
 
   // Lock body scroll when lightbox is open
   useEffect(() => {

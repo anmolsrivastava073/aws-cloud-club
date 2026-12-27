@@ -6,6 +6,7 @@ import EventsSection from '../components/home/EventsSection';
 import TeamSection from '../components/home/TeamSection';
 import FacultySection from '../components/home/FacultySection';
 import CommunitySection from '../components/home/CommunitySection';
+import { setPageMeta } from '../lib/seo';
 
 // introDone: false while the preloader is on screen. The hero logo stays perfectly
 // still until then, so it sits exactly where the preloader's logo ends up.
@@ -15,6 +16,12 @@ export default function LandingPage({ introDone = true }: { introDone?: boolean 
 
   // 🔥 Lock scroll position to top and clear anchors on refresh
   useEffect(() => {
+    setPageMeta({
+      title: 'AWS Student Builder Group MUJ | Official Cloud Community at Manipal University Jaipur',
+      description:
+        'AWS Student Builder Group (AWS SBG) MUJ is the official cloud computing community at Manipal University Jaipur. Join AWS workshops, hackathons, cloud projects, certifications, and hands-on learning.',
+      path: '/',
+    });
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
     }
